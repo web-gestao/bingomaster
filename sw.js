@@ -1,57 +1,45 @@
-/* Service Worker — BingoMaster Cadastro */
-const CACHE = 'bingomaster-v1';
-const ASSETS = ['./cadastro.html'];
+const CACHE_NAME = 'bingomaster-v3';
+const ASSETS = [
+  './',
+  './index.html',
+  './cadastro.html',
+  './ver-cartela.html'
+];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+self.addEventListener('install', function(event) {
   self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
-  // Não cacheia Supabase (sempre rede)
-  if (url.hostname.includes('supabase')) {
-    event.respondWith(
-      fetch(event.request).catch(() => new Response(JSON.stringify({ error: 'offline' }), {
-        status: 503, headers: { 'Content-Type': 'application/json' }
-      }))
-    );
-    return;
-  }
-
-  if (event.request.method !== 'GET') return;
-
-  // Cache-first
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((res) => {
-        if (url.origin === location.origin) {
-          const clone = res.clone();
-          caches.open(CACHE).then(c => c.put(event.request, clone));
-        }
-        return res;
-      }).catch(() => caches.match('./cadastro.html'));
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(ASSETS).catch(function(){});
     })
   );
 });
 
-// Sync em background
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-cadastros') {
-    event.waitUntil(
-      self.clients.matchAll().then(clients => {
-        clients.forEach(c => c.postMessage({ type: 'processar-fila' }));
-      })
-    );
-  }
+self.addEventListener('activate', function(event) {
+  event.waitUntil(
+    caches.keys().then(function(keys) {
+      return Promise.all(
+        keys.filter(function(k) { return k !== CACHE_NAME; })
+            .map(function(k) { return caches.delete(k); })
+      );
+    }).then(function() { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function(event) {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== location.origin) return;
+
+  event.respondWith(
+    fetch(event.request).then(function(res) {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then(function(cache) {
+        cache.put(event.request, copy);
+      });
+      return res;
+    }).catch(function() {
+      return caches.match(event.request);
+    })
+  );
 });

@@ -247,100 +247,25 @@ input, select, textarea { font-family: inherit; }
 .print-area { display: none; }
 @media (max-width: 1200px) { .op-body { grid-template-columns: 1fr 1fr; } .op-col:nth-child(3) { grid-column: 1 / span 2; max-height: 300px; } }
 @media (max-width: 900px) { .op-body, .op-body-2col { grid-template-columns: 1fr; } .op-col:nth-child(3) { grid-column: auto; } .pub-body { grid-template-columns: 1fr; } #pub-info-evento, #pub-last-ball, #pub-next, #pub-winners, #pub-grid, #pub-history { grid-column: 1; grid-row: auto; } .entry-cards { flex-direction: column; align-items: center; } .style-options { grid-template-columns: repeat(2, 1fr); } #pub-info-evento .evento-grid { grid-template-columns: repeat(2, 1fr); } }
-
-/* ===== TELA DE GANHADOR ===== */
-#winner-screen {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 70%);
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-  animation: winnerIn 0.6s ease-out;
-}
+#winner-screen { display: none; position: fixed; inset: 0; z-index: 99999; background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 70%); align-items: center; justify-content: center; padding: 40px; animation: winnerIn 0.6s ease-out; }
 #winner-screen.show { display: flex; }
-@keyframes winnerIn {
-  from { opacity: 0; transform: scale(1.1); }
-  to { opacity: 1; transform: scale(1); }
-}
-#winner-screen .confetti {
-  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
-}
-#winner-screen .confetti span {
-  position: absolute; top: -20px; font-size: 2rem;
-  animation: confettiFall linear infinite;
-}
-@keyframes confettiFall {
-  to { transform: translateY(110vh) rotate(720deg); }
-}
-.winner-content {
-  position: relative;
-  background: linear-gradient(145deg, #1c2540, #131a2b);
-  border: 4px solid var(--gold);
-  border-radius: 32px;
-  padding: 50px 60px;
-  max-width: 900px;
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6);
-  animation: winnerPulse 1.5s ease-in-out infinite;
-}
-@keyframes winnerPulse {
-  0%, 100% { box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); }
-  50% { box-shadow: 0 0 120px var(--gold), 0 30px 80px rgba(0,0,0,0.6); }
-}
+@keyframes winnerIn { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
+#winner-screen .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#winner-screen .confetti span { position: absolute; top: -20px; font-size: 2rem; animation: confettiFall linear infinite; }
+@keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); } }
+.winner-content { position: relative; background: linear-gradient(145deg, #1c2540, #131a2b); border: 4px solid var(--gold); border-radius: 32px; padding: 50px 60px; max-width: 900px; width: 100%; text-align: center; box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); animation: winnerPulse 1.5s ease-in-out infinite; }
+@keyframes winnerPulse { 0%, 100% { box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); } 50% { box-shadow: 0 0 120px var(--gold), 0 30px 80px rgba(0,0,0,0.6); } }
 .winner-trophy { font-size: 6rem; margin-bottom: 10px; animation: bounce 1s infinite; }
-@keyframes bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-15px); }
-}
-.winner-title {
-  font-size: 4rem; font-weight: 900; letter-spacing: 6px;
-  background: linear-gradient(135deg, var(--gold), #fde68a, var(--gold));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text; margin-bottom: 10px;
-  text-shadow: 0 0 40px var(--gold-glow);
-}
-.winner-pattern {
-  font-size: 1.6rem; color: var(--gold); font-weight: 800;
-  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 30px;
-}
-.winner-card-num {
-  display: inline-block; background: var(--gold); color: #1a1a1a;
-  font-size: 2rem; font-weight: 900; padding: 10px 30px;
-  border-radius: 16px; margin-bottom: 30px; letter-spacing: 3px;
-}
-.winner-info-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-  margin-top: 30px; text-align: left;
-}
-.winner-info-item {
-  background: rgba(255,255,255,0.05);
-  border-left: 4px solid var(--accent);
-  padding: 16px 20px; border-radius: 12px;
-}
-.winner-info-item .lbl {
-  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px;
-  color: var(--text-dim); font-weight: 700; margin-bottom: 4px;
-}
-.winner-info-item .val {
-  font-size: 1.3rem; font-weight: 800; color: var(--text);
-  word-break: break-word;
-}
-.winner-ball-badge {
-  display: inline-flex; align-items: center; gap: 10px;
-  margin-top: 24px; background: var(--green); color: white;
-  padding: 10px 24px; border-radius: 30px; font-weight: 800; font-size: 1.2rem;
-}
-@media (max-width: 700px) {
-  .winner-content { padding: 30px 24px; }
-  .winner-title { font-size: 2.4rem; letter-spacing: 3px; }
-  .winner-trophy { font-size: 4rem; }
-  .winner-info-grid { grid-template-columns: 1fr; }
-  .winner-info-item .val { font-size: 1.1rem; }
-}
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+.winner-title { font-size: 4rem; font-weight: 900; letter-spacing: 6px; background: linear-gradient(135deg, var(--gold), #fde68a, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; text-shadow: 0 0 40px var(--gold-glow); }
+.winner-pattern { font-size: 1.6rem; color: var(--gold); font-weight: 800; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 30px; }
+.winner-card-num { display: inline-block; background: var(--gold); color: #1a1a1a; font-size: 2rem; font-weight: 900; padding: 10px 30px; border-radius: 16px; margin-bottom: 30px; letter-spacing: 3px; }
+.winner-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; text-align: left; }
+.winner-info-item { background: rgba(255,255,255,0.05); border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 12px; }
+.winner-info-item .lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); font-weight: 700; margin-bottom: 4px; }
+.winner-info-item .val { font-size: 1.3rem; font-weight: 800; color: var(--text); word-break: break-word; }
+.winner-ball-badge { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; background: var(--green); color: white; padding: 10px 24px; border-radius: 30px; font-weight: 800; font-size: 1.2rem; }
+@media (max-width: 700px) { .winner-content { padding: 30px 24px; } .winner-title { font-size: 2.4rem; letter-spacing: 3px; } .winner-trophy { font-size: 4rem; } .winner-info-grid { grid-template-columns: 1fr; } .winner-info-item .val { font-size: 1.1rem; } }
 </style>
 </head>
 <body>
@@ -349,14 +274,8 @@ input, select, textarea { font-family: inherit; }
   <div class="login-box">
     <div class="login-logo">🎱 BINGOMASTER</div>
     <div class="login-sub">Acesso Restrito — Operador</div>
-    <div class="form-group">
-      <label>Usuário</label>
-      <input type="text" id="login-user" placeholder="Digite seu usuário">
-    </div>
-    <div class="form-group">
-      <label>Senha</label>
-      <input type="password" id="login-pass" placeholder="Digite sua senha">
-    </div>
+    <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
+    <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
     <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
     <div class="login-error" id="login-error"></div>
     <div class="login-hint">Padrão: <code>admin</code> / <code>admin123</code></div>
@@ -367,18 +286,8 @@ input, select, textarea { font-family: inherit; }
   <div class="entry-logo">🎱 BINGOMASTER</div>
   <div class="entry-subtitle">Sistema Eletrônico de Bingo Clássico — 75 bolas</div>
   <div class="entry-cards">
-    <div class="entry-card" onclick="showScreen('operator')">
-      <span class="icon">🔐</span>
-      <h2>Acesso Operador</h2>
-      <p>Controle total do sorteio, geração de cartelas e registro de ganhadores.</p>
-      <button class="btn">ENTRAR</button>
-    </div>
-    <div class="entry-card" onclick="showScreen('public')">
-      <span class="icon">📺</span>
-      <h2>Painel Público</h2>
-      <p>Visualização em tempo real: bolas sorteadas e ganhadores.</p>
-      <button class="btn">ABRIR PAINEL</button>
-    </div>
+    <div class="entry-card" onclick="showScreen('operator')"><span class="icon">🔐</span><h2>Acesso Operador</h2><p>Controle total do sorteio, geração de cartelas e registro de ganhadores.</p><button class="btn">ENTRAR</button></div>
+    <div class="entry-card" onclick="showScreen('public')"><span class="icon">📺</span><h2>Painel Público</h2><p>Visualização em tempo real: bolas sorteadas e ganhadores.</p><button class="btn">ABRIR PAINEL</button></div>
   </div>
 </div>
 
@@ -414,16 +323,13 @@ input, select, textarea { font-family: inherit; }
         </div>
         <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:12px;">Clique na bola sorteada. Clique novamente para desfazer.</p>
         <div class="balls-col-header">
-          <div class="col-letter B">B</div><div class="col-letter I">I</div><div class="col-letter N">N</div>
-          <div class="col-letter G">G</div><div class="col-letter O">O</div>
+          <div class="col-letter B">B</div><div class="col-letter I">I</div><div class="col-letter N">N</div><div class="col-letter G">G</div><div class="col-letter O">O</div>
         </div>
         <div class="balls-grid" id="op-balls-grid"></div>
       </div>
       <div class="op-col">
         <div class="col-title">🏆 Ganhadores da Rodada</div>
-        <div class="winners-list" id="op-winners">
-          <p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p>
-        </div>
+        <div class="winners-list" id="op-winners"><p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p></div>
         <div class="section-divider">📊 Próximos a Ganhar</div>
         <div class="next-list" id="op-next"></div>
       </div>
@@ -458,9 +364,7 @@ input, select, textarea { font-family: inherit; }
         <div class="cards-toolbar">
           <input type="text" id="card-search" placeholder="🔍 Buscar nº..." oninput="renderCardsList()">
           <select id="card-filter" onchange="renderCardsList()">
-            <option value="all">Todas</option>
-            <option value="sold">Vendidas</option>
-            <option value="unsold">Não vendidas</option>
+            <option value="all">Todas</option><option value="sold">Vendidas</option><option value="unsold">Não vendidas</option>
           </select>
         </div>
       </div>
@@ -480,9 +384,7 @@ input, select, textarea { font-family: inherit; }
       </div>
       <div style="overflow-x:auto;">
         <table class="players-table">
-          <thead>
-            <tr><th style="width:110px;">Cartela</th><th style="width:70px;">Status</th><th>Nome</th><th style="width:150px;">Cidade</th><th style="width:150px;">Telefone</th><th style="width:120px;">Vendedor</th></tr>
-          </thead>
+          <thead><tr><th style="width:110px;">Cartela</th><th style="width:70px;">Status</th><th>Nome</th><th style="width:150px;">Cidade</th><th style="width:150px;">Telefone</th><th style="width:120px;">Vendedor</th></tr></thead>
           <tbody id="players-tbody"></tbody>
         </table>
       </div>
@@ -493,7 +395,6 @@ input, select, textarea { font-family: inherit; }
     <div class="op-body-2col">
       <div class="op-col" style="max-height:calc(100vh - 190px);">
         <div class="col-title">🎨 Personalizar Cartela</div>
-
         <div class="design-section">
           <h4>📐 Layout</h4>
           <div class="control-row">
@@ -504,37 +405,19 @@ input, select, textarea { font-family: inherit; }
             <label class="pattern-toggle"><input type="radio" name="layout-tipo" value="profissional_acessivel" onchange="setLayout('profissional_acessivel')"> <b>Cartela Profissional Acessível (2 por A4 com Canhoto)</b></label>
           </div>
         </div>
-
         <div class="design-section" id="arte-fundo-section" style="display:none;">
           <h4>🖼️ Arte de Fundo (A4)</h4>
-          <div class="form-group">
-            <label>URL da Imagem (ex: arte-fundo.jpg)</label>
-            <input type="text" id="design-arte-url" placeholder="Cole o link da imagem aqui" oninput="updateDesignPreview()">
-          </div>
+          <div class="form-group"><label>URL da Imagem (ex: arte-fundo.jpg)</label><input type="text" id="design-arte-url" placeholder="Cole o link da imagem aqui" oninput="updateDesignPreview()"></div>
         </div>
-
         <div class="design-section">
           <h4>🎨 Estilo (Para Layout Tradicional)</h4>
           <div class="style-options">
-            <button class="style-btn" data-style="classico" onclick="setStyle('classico', this)">
-              <div class="preview-mini" style="background:linear-gradient(135deg,#fff,#f0f0f0);border:1px solid #ccc;"></div>
-              Clássico
-            </button>
-            <button class="style-btn" data-style="moderno" onclick="setStyle('moderno', this)">
-              <div class="preview-mini" style="background:linear-gradient(135deg,#4a9eff,#6d4aff);"></div>
-              Moderno
-            </button>
-            <button class="style-btn" data-style="premium" onclick="setStyle('premium', this)">
-              <div class="preview-mini" style="background:linear-gradient(135deg,#0a0e1a,#fbbf24);"></div>
-              Premium
-            </button>
-            <button class="style-btn active" data-style="azul" onclick="setStyle('azul', this)">
-              <div class="preview-mini" style="background:linear-gradient(135deg,#1e40af,#2563eb);"></div>
-              Azul (modelo)
-            </button>
+            <button class="style-btn" data-style="classico" onclick="setStyle('classico', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#fff,#f0f0f0);border:1px solid #ccc;"></div>Clássico</button>
+            <button class="style-btn" data-style="moderno" onclick="setStyle('moderno', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#4a9eff,#6d4aff);"></div>Moderno</button>
+            <button class="style-btn" data-style="premium" onclick="setStyle('premium', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#0a0e1a,#fbbf24);"></div>Premium</button>
+            <button class="style-btn active" data-style="azul" onclick="setStyle('azul', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#1e40af,#2563eb);"></div>Azul (modelo)</button>
           </div>
         </div>
-
         <div class="design-section">
           <h4>📱 Código</h4>
           <div class="control-row">
@@ -543,12 +426,7 @@ input, select, textarea { font-family: inherit; }
             <label class="pattern-toggle"><input type="radio" name="codigo-tipo" value="nenhum" onchange="setTipoCodigo('nenhum')"> Sem código</label>
           </div>
         </div>
-
-        <div class="design-section">
-          <h4>💰 Valor da Cartela</h4>
-          <div class="form-group"><label>Valor (ex: R$ 10,00)</label><input type="text" id="design-valor-cartela" placeholder="Ex: R$ 10,00" oninput="updateDesignPreview()"></div>
-        </div>
-
+        <div class="design-section"><h4>💰 Valor da Cartela</h4><div class="form-group"><label>Valor (ex: R$ 10,00)</label><input type="text" id="design-valor-cartela" placeholder="Ex: R$ 10,00" oninput="updateDesignPreview()"></div></div>
         <div class="design-section">
           <h4>🏆 Prêmios</h4>
           <div class="form-group"><label>1º Prêmio</label><input type="text" id="premio1" placeholder="Ex: R$ 10.000" oninput="updateDesignPreview()"></div>
@@ -558,7 +436,6 @@ input, select, textarea { font-family: inherit; }
           <div class="form-group"><label>5º Prêmio</label><input type="text" id="premio5" placeholder="Ex: R$ 500" oninput="updateDesignPreview()"></div>
           <div class="form-group"><label>6º Prêmio</label><input type="text" id="premio6" placeholder="Ex: R$ 500" oninput="updateDesignPreview()"></div>
         </div>
-
         <div class="design-section">
           <h4>📅 Dados do Evento e Regras</h4>
           <div class="form-group"><label>Nome do evento</label><input type="text" id="design-event" placeholder="Ex: BINGO DA PASCOM" oninput="updateDesignPreview()"></div>
@@ -566,20 +443,15 @@ input, select, textarea { font-family: inherit; }
           <div class="form-group"><label>Horário</label><input type="text" id="design-horario" placeholder="Ex: 20:30" oninput="updateDesignPreview()"></div>
           <div class="form-group"><label>Município/Local</label><input type="text" id="design-municipio" placeholder="Ex: Salão Paroquial" oninput="updateDesignPreview()"></div>
           <div class="form-group"><label>Paróquia/Organização</label><input type="text" id="design-paroquia" placeholder="Ex: CRISTO RESSUSCITADO" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Regras do Bingo (Resumo)</label><textarea id="design-regras" placeholder="Ex: Proibido celular. O prêmio é dividido em caso de empate." style="width:100%; padding:10px; border-radius:8px; background:var(--bg-card); color:var(--text); border:1px solid var(--border);" oninput="updateDesignPreview()"></textarea></div>
+          <div class="form-group"><label>Regras do Bingo (Resumo)</label><textarea id="design-regras" placeholder="Ex: Proibido celular..." style="width:100%;padding:10px;border-radius:8px;background:var(--bg-card);color:var(--text);border:1px solid var(--border);" oninput="updateDesignPreview()"></textarea></div>
           <div class="form-group"><label>Rodapé (operador)</label><input type="text" id="design-operator" placeholder="Ex: Bingo Eletrônico" oninput="updateDesignPreview()"></div>
           <div class="form-group"><label>Telefone (rodapé)</label><input type="text" id="design-phone" placeholder="Ex: (92) 985069592" oninput="updateDesignPreview()"></div>
         </div>
-
         <div class="design-section">
           <h4>💾 Modelos salvos</h4>
-          <div class="cards-toolbar" style="margin-bottom:10px;">
-            <input type="text" id="modelo-nome" placeholder="Nome do modelo">
-            <button class="action-btn small primary" onclick="salvarModelo()">💾 Salvar</button>
-          </div>
+          <div class="cards-toolbar" style="margin-bottom:10px;"><input type="text" id="modelo-nome" placeholder="Nome do modelo"><button class="action-btn small primary" onclick="salvarModelo()">💾 Salvar</button></div>
           <div class="modelos-list" id="modelos-list"></div>
         </div>
-
         <div class="section-divider">Ações</div>
         <div class="control-row">
           <button class="action-btn primary" onclick="salvarDesign()">💾 Salvar</button>
@@ -588,12 +460,9 @@ input, select, textarea { font-family: inherit; }
           <button class="action-btn" onclick="printTestDesign()">🧪 Teste (1 folha)</button>
         </div>
       </div>
-
       <div class="op-col" style="max-height:calc(100vh - 190px);">
         <div class="col-title">👁️ Preview</div>
-        <div class="card-preview-wrap">
-          <div class="card-preview" id="card-preview"></div>
-        </div>
+        <div class="card-preview-wrap"><div class="card-preview" id="card-preview"></div></div>
       </div>
     </div>
   </div>
@@ -627,11 +496,11 @@ input, select, textarea { font-family: inherit; }
       <div class="op-col">
         <div class="col-title">☁️ Nuvem</div>
         <div class="control-row">
-          <button class="action-btn primary" onclick="sincronizarCadastros()">☁️ Baixar cadastros</button>
+          <button class="action-btn primary" onclick="sincronizarCadastros(false)">☁️ Baixar cadastros</button>
           <button class="action-btn" onclick="verCadastrosNuvem()">📋 Ver cadastros</button>
           <button class="action-btn small" onclick="copiarLinkCadastro()">🔗 Copiar link de cadastro</button>
           <button class="action-btn small" onclick="publicarEventoNuvem(false)">📡 Publicar evento no painel público</button>
-          <button class="action-btn small" onclick="publicarCartelasNuvem()">📡 Publicar cartelas para cadastro</button>
+          <button class="action-btn small" onclick="publicarCartelasNuvem(false)">📡 Publicar cartelas para cadastro</button>
         </div>
         <div class="section-divider">🔐 Segurança</div>
         <div class="form-group"><label>Usuário atual</label><input type="text" id="sec-current-user" value="admin" readonly style="opacity:0.7;"></div>
@@ -656,10 +525,7 @@ input, select, textarea { font-family: inherit; }
   </div>
 
   <div class="op-footer">
-    <div class="last-ball-badge">
-      <span>Última bola:</span>
-      <div class="circle" id="op-last-ball">--</div>
-    </div>
+    <div class="last-ball-badge"><span>Última bola:</span><div class="circle" id="op-last-ball">--</div></div>
     <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
     <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
     <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
@@ -698,14 +564,8 @@ input, select, textarea { font-family: inherit; }
         <div class="pub-stat"><div class="value" id="pub-remaining-count">75</div><div class="label">Restantes</div></div>
       </div>
     </div>
-    <div class="pub-block" id="pub-next">
-      <div class="block-title">📊 Próximos a Ganhar</div>
-      <div class="pub-next-list" id="pub-next-list"><p style="color:var(--text-dim);text-align:center;padding:20px 0;">Aguardando...</p></div>
-    </div>
-    <div class="pub-block" id="pub-winners">
-      <div class="block-title">🏆 Ganhadores da Rodada</div>
-      <div class="pub-winners-list" id="pub-winners-list"><p style="color:var(--text-dim);text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p></div>
-    </div>
+    <div class="pub-block" id="pub-next"><div class="block-title">📊 Próximos a Ganhar</div><div class="pub-next-list" id="pub-next-list"><p style="color:var(--text-dim);text-align:center;padding:20px 0;">Aguardando...</p></div></div>
+    <div class="pub-block" id="pub-winners"><div class="block-title">🏆 Ganhadores da Rodada</div><div class="pub-winners-list" id="pub-winners-list"><p style="color:var(--text-dim);text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p></div></div>
     <div class="pub-block" id="pub-grid">
       <div class="block-title">🎯 Grade Completa de Bolas (01–75)</div>
       <div class="pub-balls-grid">
@@ -715,16 +575,9 @@ input, select, textarea { font-family: inherit; }
         <div><div class="pub-col-header G">G</div><div id="pub-col-G" style="display:grid;gap:6px;"></div></div>
         <div><div class="pub-col-header O">O</div><div id="pub-col-O" style="display:grid;gap:6px;"></div></div>
       </div>
-      <div class="legend">
-        <span><span class="dot gray"></span> Não saiu</span>
-        <span><span class="dot green"></span> Já saiu</span>
-        <span><span class="dot gold"></span> Última bola</span>
-      </div>
+      <div class="legend"><span><span class="dot gray"></span> Não saiu</span><span><span class="dot green"></span> Já saiu</span><span><span class="dot gold"></span> Última bola</span></div>
     </div>
-    <div class="pub-block" id="pub-history">
-      <div class="block-title">📜 Histórico</div>
-      <div class="pub-history-list" id="pub-history-list"><span style="color:var(--text-dim);">Nenhuma bola sorteada ainda.</span></div>
-    </div>
+    <div class="pub-block" id="pub-history"><div class="block-title">📜 Histórico</div><div class="pub-history-list" id="pub-history-list"><span style="color:var(--text-dim);">Nenhuma bola sorteada ainda.</span></div></div>
   </div>
 </div>
 
@@ -736,27 +589,12 @@ input, select, textarea { font-family: inherit; }
     <div class="winner-pattern" id="winner-pattern">QUINA</div>
     <div class="winner-card-num" id="winner-card-num">BM-0000</div>
     <div class="winner-info-grid">
-      <div class="winner-info-item">
-        <div class="lbl">👤 Nome</div>
-        <div class="val" id="winner-name">—</div>
-      </div>
-      <div class="winner-info-item">
-        <div class="lbl">📍 Cidade</div>
-        <div class="val" id="winner-city">—</div>
-      </div>
-      <div class="winner-info-item">
-        <div class="lbl">📞 Telefone</div>
-        <div class="val" id="winner-phone">—</div>
-      </div>
-      <div class="winner-info-item">
-        <div class="lbl">🧑‍💼 Vendedor</div>
-        <div class="val" id="winner-vendedor">—</div>
-      </div>
+      <div class="winner-info-item"><div class="lbl">👤 Nome</div><div class="val" id="winner-name">—</div></div>
+      <div class="winner-info-item"><div class="lbl">📍 Cidade</div><div class="val" id="winner-city">—</div></div>
+      <div class="winner-info-item"><div class="lbl">📞 Telefone</div><div class="val" id="winner-phone">—</div></div>
+      <div class="winner-info-item"><div class="lbl">🧑‍💼 Vendedor</div><div class="val" id="winner-vendedor">—</div></div>
     </div>
-    <div class="winner-ball-badge">
-      <span>🎯 Bola final:</span>
-      <strong id="winner-ball">--</strong>
-    </div>
+    <div class="winner-ball-badge"><span>🎯 Bola final:</span><strong id="winner-ball">--</strong></div>
   </div>
 </div>
 
@@ -792,36 +630,39 @@ input, select, textarea { font-family: inherit; }
   </div>
 </div>
 
-<div class="toast" id="toast">
-  <div class="toast-title" id="toast-title">Notificação</div>
-  <div id="toast-msg">Mensagem</div>
-</div>
-
+<div class="toast" id="toast"><div class="toast-title" id="toast-title">Notificação</div><div id="toast-msg">Mensagem</div></div>
 <div class="print-area" id="print-area"></div>
 
 <script>
+/* ============ REDIRECIONAMENTO INTELIGENTE CELULAR ============ */
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const modo = (params.get('modo') || '').toLowerCase();
+  if (modo === 'public' || modo === 'publico' || modo === 'painel' || modo === 'operador' || modo === 'pc' || modo === 'admin') return;
+  if (window.location.pathname.toLowerCase().includes('cadastro.html')) return;
+  function ehCelular() {
+    const ua = navigator.userAgent || '';
+    const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    const telaPequenaTouch = window.innerWidth <= 820 && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    return mobileUA || telaPequenaTouch;
+  }
+  const path = window.location.pathname.toLowerCase();
+  const estaNaRaiz = path.endsWith('/') || path.endsWith('/index.html') || path.endsWith('index.html');
+  if (ehCelular() && estaNaRaiz) window.location.replace('./cadastro.html?v=3');
+})();
+
 const SUPABASE_URL = 'https://oqzauaykcrnzisrbsjsm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xemF1YXlrY3JuemlzcmJzanNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMTkxMzUsImV4cCI6MjEwNTU5NTEzNX0.KbXCq6Cudl92z7neB34k5-L_nTmT3IXn6dcX1Sp88qE';
-
 const NETLIFY_DOMAIN = 'https://web-gestao.github.io/bingomaster';
 const CADASTRO_DOMAIN = 'https://web-gestao.github.io/bingomaster/cadastro.html';
 const PUBLIC_PANEL_DOMAIN = 'https://web-gestao.github.io/bingomaster/?modo=public';
 
-function loadCredentials() {
-  try { const s = JSON.parse(localStorage.getItem('bm_credentials') || 'null'); if (s && s.user && s.pass) return s; } catch(e) {}
-  return { user: 'admin', pass: 'admin123' };
-}
+function loadCredentials() { try { const s = JSON.parse(localStorage.getItem('bm_credentials') || 'null'); if (s && s.user && s.pass) return s; } catch(e) {} return { user: 'admin', pass: 'admin123' }; }
 function saveCredentials(c) { localStorage.setItem('bm_credentials', JSON.stringify(c)); }
 let CREDENTIALS = loadCredentials();
 
 const audioSettings = { voice: true, beep: true, applause: true, rate: 1.0, pitch: 1.0, audioEnabled: false };
-function loadAudioSettings() {
-  try { const s = JSON.parse(localStorage.getItem('bm_audio') || 'null'); if (s) Object.assign(audioSettings, s); } catch(e) {}
-  const v = document.getElementById('opt-voice'), b = document.getElementById('opt-beep'), a = document.getElementById('opt-applause');
-  if (v) v.checked = audioSettings.voice;
-  if (b) b.checked = audioSettings.beep;
-  if (a) a.checked = audioSettings.applause;
-}
+function loadAudioSettings() { try { const s = JSON.parse(localStorage.getItem('bm_audio') || 'null'); if (s) Object.assign(audioSettings, s); } catch(e) {} const v = document.getElementById('opt-voice'), b = document.getElementById('opt-beep'), a = document.getElementById('opt-applause'); if (v) v.checked = audioSettings.voice; if (b) b.checked = audioSettings.beep; if (a) a.checked = audioSettings.applause; }
 function saveAudioSettings() { localStorage.setItem('bm_audio', JSON.stringify(audioSettings)); }
 function toggleSoundOption(k, e) { audioSettings[k] = e; saveAudioSettings(); }
 function enableAudio() { audioSettings.audioEnabled = true; try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; speechSynthesis.speak(u); } } catch(e) {} }
@@ -829,57 +670,21 @@ function enableAudio() { audioSettings.audioEnabled = true; try { if (window.spe
 const NUMEROS_PT = { 1:'um',2:'dois',3:'três',4:'quatro',5:'cinco',6:'seis',7:'sete',8:'oito',9:'nove',10:'dez',11:'onze',12:'doze',13:'treze',14:'quatorze',15:'quinze',16:'dezesseis',17:'dezessete',18:'dezoito',19:'dezenove',20:'vinte',30:'trinta',40:'quarenta',50:'cinquenta',60:'sessenta',70:'setenta' };
 function numeroParaTexto(n) { if (n <= 20) return NUMEROS_PT[n]; const d = Math.floor(n/10)*10, u = n%10; if (u===0) return NUMEROS_PT[d]; return NUMEROS_PT[d] + ' e ' + NUMEROS_PT[u]; }
 const LETRA_PT = { B:'bê', I:'i', N:'ene', G:'gê', O:'ó' };
-function speakBall(letter, num) {
-  if (!audioSettings.audioEnabled || !audioSettings.voice) return;
-  if (!('speechSynthesis' in window)) return;
-  try { speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance('Bola ' + (LETRA_PT[letter] || letter) + ', ' + numeroParaTexto(num));
-    u.lang = 'pt-BR'; u.rate = audioSettings.rate; u.pitch = audioSettings.pitch;
-    const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('pt')); if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch(e) {}
-}
+function speakBall(letter, num) { if (!audioSettings.audioEnabled || !audioSettings.voice) return; if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Bola ' + (LETRA_PT[letter] || letter) + ', ' + numeroParaTexto(num)); u.lang = 'pt-BR'; u.rate = audioSettings.rate; u.pitch = audioSettings.pitch; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('pt')); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e) {} }
 function speakText(t) { if (!audioSettings.audioEnabled || !audioSettings.voice) return; if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = audioSettings.rate; u.pitch = audioSettings.pitch; speechSynthesis.speak(u); } catch(e) {} }
 function testVoice() { enableAudio(); speakText('Teste de narração. Bola bê, três.'); }
 
 let audioCtx = null;
 function ensureAudioCtx() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; }
-function playBeep(freq, duration) {
-  freq = freq || 880; duration = duration || 0.12;
-  if (!audioSettings.audioEnabled || !audioSettings.beep) return;
-  const ctx = ensureAudioCtx(); if (!ctx) return;
-  const osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.type = 'sine'; osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.15, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-  osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration);
-}
-function playWinnerSound() {
-  if (!audioSettings.audioEnabled || !audioSettings.applause) return;
-  const ctx = ensureAudioCtx(); if (!ctx) return;
-  [523.25, 659.25, 783.99, 1046.50].forEach(function(f, i) {
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.type = 'triangle'; osc.frequency.value = f;
-    const t = ctx.currentTime + i * 0.15;
-    gain.gain.setValueAtTime(0.001, t); gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-    osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.4);
-  });
-}
+function playBeep(freq, duration) { freq = freq || 880; duration = duration || 0.12; if (!audioSettings.audioEnabled || !audioSettings.beep) return; const ctx = ensureAudioCtx(); if (!ctx) return; const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'sine'; osc.frequency.value = freq; gain.gain.setValueAtTime(0.15, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration); }
+function playWinnerSound() { if (!audioSettings.audioEnabled || !audioSettings.applause) return; const ctx = ensureAudioCtx(); if (!ctx) return; [523.25, 659.25, 783.99, 1046.50].forEach(function(f, i) { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'triangle'; osc.frequency.value = f; const t = ctx.currentTime + i * 0.15; gain.gain.setValueAtTime(0.001, t); gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35); osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.4); }); }
 function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function() {}); else document.exitFullscreen(); }
 
 const TZ_AMAZONAS = 'America/Manaus';
 let networkOffset = 0;
-async function syncNetworkTime(show) {
-  if (!navigator.onLine) { if (show) showToast('📴 Offline', 'Usando hora local.'); return; }
-  try { const ctrl = new AbortController(); const to = setTimeout(function() { ctrl.abort(); }, 4000);
-    const res = await fetch('https://worldtimeapi.org/api/timezone/America/Manaus', { signal: ctrl.signal }); clearTimeout(to);
-    if (res.ok) { const d = await res.json(); networkOffset = new Date(d.datetime).getTime() - Date.now(); if (show) showToast('🕒 Hora sincronizada', 'OK'); }
-  } catch(e) { if (show) showToast('⚠️ Sem rede', 'Usando hora local.'); }
-}
+async function syncNetworkTime(show) { if (!navigator.onLine) { if (show) showToast('📴 Offline', 'Usando hora local.'); return; } try { const ctrl = new AbortController(); const to = setTimeout(function() { ctrl.abort(); }, 4000); const res = await fetch('https://worldtimeapi.org/api/timezone/America/Manaus', { signal: ctrl.signal }); clearTimeout(to); if (res.ok) { const d = await res.json(); networkOffset = new Date(d.datetime).getTime() - Date.now(); if (show) showToast('🕒 Hora sincronizada', 'OK'); } } catch(e) { if (show) showToast('⚠️ Sem rede', 'Usando hora local.'); } }
 function nowAmazon() { return new Date(Date.now() + networkOffset); }
 function formatAmazonTime(d) { return d.toLocaleTimeString('pt-BR', { timeZone: TZ_AMAZONAS, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
-function formatAmazonDate(d) { return d.toLocaleString('pt-BR', { timeZone: TZ_AMAZONAS, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) + ' (AM)'; }
 setInterval(function() { const n = nowAmazon(); const t = formatAmazonTime(n); ['op-header-clock','pub-header-clock','op-footer-clock'].forEach(function(id) { const el = document.getElementById(id); if (el) el.textContent = t + ' (AM)'; }); }, 1000);
 syncNetworkTime(false); setInterval(function() { syncNetworkTime(false); }, 15 * 60 * 1000);
 
@@ -888,119 +693,41 @@ const state = { user: null, drawn: [], drawnSet: new Set(), patterns: { quina: t
 
 const STORAGE_KEY = 'bm_state_v1';
 function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ drawn: state.drawn, drawnSet: Array.from(state.drawnSet), winners: state.winners, cards: state.cards, nextCardNumber: state.nextCardNumber, roundStatus: state.roundStatus, patterns: state.patterns, savedAt: Date.now() })); } catch(e) {} }
-function loadState() {
-  try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return false;
-    const s = JSON.parse(r);
-    state.drawn = s.drawn || []; state.drawnSet = new Set(s.drawnSet || []);
-    state.winners = s.winners || []; state.cards = s.cards || [];
-    state.nextCardNumber = s.nextCardNumber || 1; state.roundStatus = s.roundStatus || 'idle';
-    if (s.patterns) state.patterns = Object.assign({}, state.patterns, s.patterns); return true;
-  } catch(e) { return false; }
-}
+function loadState() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return false; const s = JSON.parse(r); state.drawn = s.drawn || []; state.drawnSet = new Set(s.drawnSet || []); state.winners = s.winners || []; state.cards = s.cards || []; state.nextCardNumber = s.nextCardNumber || 1; state.roundStatus = s.roundStatus || 'idle'; if (s.patterns) state.patterns = Object.assign({}, state.patterns, s.patterns); return true; } catch(e) { return false; } }
 
 const DESIGN_KEY = 'bm_card_design';
 const MODELOS_KEY = 'bm_card_modelos';
-const DEFAULT_DESIGN = {
-  layout: 'eletronico',
-  perFolha: 4,
-  estilo: 'azul',
-  evento: 'BINGO DA PASCOM',
-  data: '',
-  horario: '',
-  municipio: '',
-  paroquia: '',
-  valorCartela: '',
-  premio1: '', premio2: '', premio3: '',
-  premio4: '', premio5: '', premio6: '',
-  regras: '',
-  operator: 'Bingo Eletrônico',
-  phone: '',
-  tipoCodigo: 'qrcode',
-  arteFundoUrl: '',
-  colors: { bg: '#ffffff', head: '#1e40af', headText: '#ffffff', num: '#000000', border: '#000000' }
-};
+const DEFAULT_DESIGN = { layout: 'eletronico', perFolha: 4, estilo: 'azul', evento: 'BINGO DA PASCOM', data: '', horario: '', municipio: '', paroquia: '', valorCartela: '', premio1: '', premio2: '', premio3: '', premio4: '', premio5: '', premio6: '', regras: '', operator: 'Bingo Eletrônico', phone: '', tipoCodigo: 'qrcode', arteFundoUrl: '', colors: { bg: '#ffffff', head: '#1e40af', headText: '#ffffff', num: '#000000', border: '#000000' } };
 let cardDesign = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
 
-function loadDesign() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(DESIGN_KEY) || 'null');
-    if (saved) {
-      cardDesign = Object.assign({}, DEFAULT_DESIGN, saved);
-      cardDesign.colors = Object.assign({}, DEFAULT_DESIGN.colors, saved.colors || {});
-    }
-  } catch(e) {}
-}
+function loadDesign() { try { const saved = JSON.parse(localStorage.getItem(DESIGN_KEY) || 'null'); if (saved) { cardDesign = Object.assign({}, DEFAULT_DESIGN, saved); cardDesign.colors = Object.assign({}, DEFAULT_DESIGN.colors, saved.colors || {}); } } catch(e) {} }
 function saveDesign() { try { localStorage.setItem(DESIGN_KEY, JSON.stringify(cardDesign)); } catch(e) {} }
 
 function aplicarDesignNaUI() {
   document.querySelectorAll('.style-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.style === cardDesign.estilo); });
-  const radiosLayout = document.querySelectorAll('input[name="layout-tipo"]');
-  radiosLayout.forEach(function(r) { r.checked = r.value === cardDesign.layout; });
-  const radiosCod = document.querySelectorAll('input[name="codigo-tipo"]');
-  radiosCod.forEach(function(r) { r.checked = r.value === cardDesign.tipoCodigo; });
+  document.querySelectorAll('input[name="layout-tipo"]').forEach(function(r) { r.checked = r.value === cardDesign.layout; });
+  document.querySelectorAll('input[name="codigo-tipo"]').forEach(function(r) { r.checked = r.value === cardDesign.tipoCodigo; });
   const setVal = function(id, val) { const el = document.getElementById(id); if (el) el.value = val || ''; };
-  setVal('design-event', cardDesign.evento);
-  setVal('design-date', cardDesign.data);
-  setVal('design-horario', cardDesign.horario);
-  setVal('design-municipio', cardDesign.municipio);
-  setVal('design-paroquia', cardDesign.paroquia);
-  setVal('design-valor-cartela', cardDesign.valorCartela);
-  setVal('design-operator', cardDesign.operator);
-  setVal('design-phone', cardDesign.phone);
-  setVal('design-regras', cardDesign.regras);
-  setVal('premio1', cardDesign.premio1);
-  setVal('premio2', cardDesign.premio2);
-  setVal('premio3', cardDesign.premio3);
-  setVal('premio4', cardDesign.premio4);
-  setVal('premio5', cardDesign.premio5);
-  setVal('premio6', cardDesign.premio6);
-  setVal('design-arte-url', cardDesign.arteFundoUrl);
-  const arteSection = document.getElementById('arte-fundo-section');
-  if (arteSection) {
-    arteSection.style.display = (cardDesign.layout === 'matriz_premios' || cardDesign.layout === 'tres_cartelas_arte') ? 'block' : 'none';
-  }
+  setVal('design-event', cardDesign.evento); setVal('design-date', cardDesign.data); setVal('design-horario', cardDesign.horario); setVal('design-municipio', cardDesign.municipio); setVal('design-paroquia', cardDesign.paroquia); setVal('design-valor-cartela', cardDesign.valorCartela); setVal('design-operator', cardDesign.operator); setVal('design-phone', cardDesign.phone); setVal('design-regras', cardDesign.regras);
+  setVal('premio1', cardDesign.premio1); setVal('premio2', cardDesign.premio2); setVal('premio3', cardDesign.premio3); setVal('premio4', cardDesign.premio4); setVal('premio5', cardDesign.premio5); setVal('premio6', cardDesign.premio6); setVal('design-arte-url', cardDesign.arteFundoUrl);
+  const arteSection = document.getElementById('arte-fundo-section'); if (arteSection) arteSection.style.display = (cardDesign.layout === 'matriz_premios' || cardDesign.layout === 'tres_cartelas_arte') ? 'block' : 'none';
   updateDesignPreview(); renderModelos();
 }
 function setLayout(tipo) { cardDesign.layout = tipo; saveDesign(); aplicarDesignNaUI(); updateDesignPreview(); }
-function setStyle(estilo, btn) {
-  cardDesign.estilo = estilo;
-  document.querySelectorAll('.style-btn').forEach(function(b) { b.classList.remove('active'); }); btn.classList.add('active');
-  if (estilo === 'classico') cardDesign.colors = { bg: '#ffffff', head: '#000000', headText: '#ffffff', num: '#000000', border: '#000000' };
-  else if (estilo === 'moderno') cardDesign.colors = { bg: '#ffffff', head: '#4a9eff', headText: '#ffffff', num: '#1a1a1a', border: '#4a9eff' };
-  else if (estilo === 'premium') cardDesign.colors = { bg: '#0a0e1a', head: '#fbbf24', headText: '#1a1a1a', num: '#ffffff', border: '#fbbf24' };
-  else if (estilo === 'azul') cardDesign.colors = { bg: '#ffffff', head: '#1e40af', headText: '#ffffff', num: '#000000', border: '#000000' };
-  updateDesignPreview();
-}
+function setStyle(estilo, btn) { cardDesign.estilo = estilo; document.querySelectorAll('.style-btn').forEach(function(b) { b.classList.remove('active'); }); if (btn) btn.classList.add('active'); if (estilo === 'classico') cardDesign.colors = { bg: '#ffffff', head: '#000000', headText: '#ffffff', num: '#000000', border: '#000000' }; else if (estilo === 'moderno') cardDesign.colors = { bg: '#ffffff', head: '#4a9eff', headText: '#ffffff', num: '#1a1a1a', border: '#4a9eff' }; else if (estilo === 'premium') cardDesign.colors = { bg: '#0a0e1a', head: '#fbbf24', headText: '#1a1a1a', num: '#ffffff', border: '#fbbf24' }; else if (estilo === 'azul') cardDesign.colors = { bg: '#ffffff', head: '#1e40af', headText: '#ffffff', num: '#000000', border: '#000000' }; updateDesignPreview(); }
 function setTipoCodigo(t) { cardDesign.tipoCodigo = t; saveDesign(); updateDesignPreview(); }
-function updateDesignPreview() {
-  const ids = ['design-event','design-date','design-horario','design-municipio','design-paroquia','design-valor-cartela','design-operator','design-phone','premio1','premio2','premio3','premio4','premio5','premio6','design-arte-url','design-regras'];
-  const keys = ['evento','data','horario','municipio','paroquia','valorCartela','operator','phone','premio1','premio2','premio3','premio4','premio5','premio6','arteFundoUrl','regras'];
-  ids.forEach(function(id, i) { cardDesign[keys[i]] = (document.getElementById(id) || {}).value || ''; });
-  renderPreview();
-}
+function updateDesignPreview() { const ids = ['design-event','design-date','design-horario','design-municipio','design-paroquia','design-valor-cartela','design-operator','design-phone','premio1','premio2','premio3','premio4','premio5','premio6','design-arte-url','design-regras']; const keys = ['evento','data','horario','municipio','paroquia','valorCartela','operator','phone','premio1','premio2','premio3','premio4','premio5','premio6','arteFundoUrl','regras']; ids.forEach(function(id, i) { const el = document.getElementById(id); if (el) cardDesign[keys[i]] = el.value || ''; }); renderPreview(); }
 
 function gerarLinkCodigo(idCartela) { return NETLIFY_DOMAIN + '/ver-cartela.html?id=' + idCartela; }
-function urlQRCode(texto, tamanho) {
-  tamanho = tamanho || 200;
-  return 'https://api.qrserver.com/v1/create-qr-code/?size=' + tamanho + 'x' + tamanho +
-         '&data=' + encodeURIComponent(texto) +
-         '&bgcolor=ffffff&color=000000&margin=1&format=png';
-}
+function urlQRCode(texto, tamanho) { tamanho = tamanho || 200; return 'https://api.qrserver.com/v1/create-qr-code/?size=' + tamanho + 'x' + tamanho + '&data=' + encodeURIComponent(texto) + '&bgcolor=ffffff&color=000000&margin=1&format=png'; }
 
 async function publicarEventoNuvem(silencioso) {
   try {
-    const dados = {
-      evento: cardDesign.evento || '', data: cardDesign.data || '', horario: cardDesign.horario || '',
-      municipio: cardDesign.municipio || '', paroquia: cardDesign.paroquia || '', valorCartela: cardDesign.valorCartela || ''
-    };
+    const dados = { evento: cardDesign.evento || '', data: cardDesign.data || '', horario: cardDesign.horario || '', municipio: cardDesign.municipio || '', paroquia: cardDesign.paroquia || '', valorCartela: cardDesign.valorCartela || '' };
     const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json();
-    const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'info_evento', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    }
+    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
+    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
+    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'info_evento', valor: dados, atualizado_em: new Date().toISOString() }]) });
     if (!silencioso) showToast('📡 Publicado!', 'Painel público mostrará os dados.');
     return true;
   } catch(e) { console.error('Erro ao publicar evento:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar.'); return false; }
@@ -1010,142 +737,108 @@ async function publicarEstadoNuvem(silencioso) {
   try {
     const dados = { drawn: state.drawn, drawnSet: Array.from(state.drawnSet), winners: state.winners, roundStatus: state.roundStatus, patterns: state.patterns };
     const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.estado_atual&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json();
-    const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.estado_atual', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'estado_atual', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    }
-    if (!silencioso) console.log('✅ Estado publicado:', dados);
+    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
+    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.estado_atual', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
+    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'estado_atual', valor: dados, atualizado_em: new Date().toISOString() }]) });
     return true;
-  } catch(e) { console.error('Erro ao publicar estado:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar.'); return false; }
+  } catch(e) { console.error('Erro ao publicar estado:', e); return false; }
 }
 
 async function publicarJogadoresNuvem(silencioso) {
   try {
-    const jogadores = state.cards.filter(function(c) { return c.sold && c.player.name; }).map(function(c) {
-      return { id: c.id, name: c.player.name || '', city: c.player.city || '', phone: c.player.phone || '', vendedor: c.player.vendedor || '' };
-    });
+    const jogadores = state.cards.filter(function(c) { return c.sold && c.player && c.player.name; }).map(function(c) { return { id: c.id, name: c.player.name || '', city: c.player.city || '', phone: c.player.phone || '', vendedor: c.player.vendedor || '' }; });
     const dados = { jogadores: jogadores };
     const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json();
-    const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'jogadores', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    }
-    if (!silencioso) console.log('✅ Jogadores publicados:', jogadores.length);
+    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
+    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
+    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'jogadores', valor: dados, atualizado_em: new Date().toISOString() }]) });
     return true;
   } catch(e) { console.error('Erro ao publicar jogadores:', e); return false; }
 }
 
-/* ============ NOVA FUNÇÃO: PUBLICAR LISTA DE CARTELAS ============ */
 async function publicarCartelasNuvem(silencioso) {
   try {
     const cartelas = state.cards.map(function(c) { return { id: c.id, number: c.number }; });
     const dados = { cartelas: cartelas };
     const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.cartelas&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json();
-    const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.cartelas', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'cartelas', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    }
-    if (!silencioso) { console.log('✅ Cartelas publicadas:', cartelas.length); showToast('📡 Cartelas publicadas', cartelas.length + ' cartelas disponíveis para cadastro.'); }
+    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
+    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.cartelas', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
+    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'cartelas', valor: dados, atualizado_em: new Date().toISOString() }]) });
+    if (!silencioso) { showToast('📡 Cartelas publicadas', cartelas.length + ' cartelas disponíveis para cadastro.'); }
     return true;
   } catch(e) { console.error('Erro ao publicar cartelas:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar as cartelas.'); return false; }
+}
+
+/* ============ SINCRONIZAR CADASTROS DO SUPABASE ============ */
+async function sincronizarCadastros(silencioso) {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const lista = await res.json();
+    if (!Array.isArray(lista) || lista.length === 0) { if (!silencioso) showToast('📭 Nuvem vazia', 'Nenhum cadastro encontrado.'); return 0; }
+    let atualizados = 0;
+    lista.forEach(function(reg) {
+      const cid = (reg.cartela_id || '').toUpperCase();
+      if (!cid) return;
+      let card = state.cards.find(function(c) { return (c.id || '').toUpperCase() === cid; });
+      if (!card) {
+        const num = parseInt(cid.replace(/^BM[-\s]?/i, ''), 10) || state.nextCardNumber;
+        card = { id: cid, number: num, B: [], I: [], N: [], G: [], O: [], sold: true, player: { name: reg.nome || '', city: reg.cidade || '', phone: reg.telefone || '', vendedor: reg.vendedor || '' } };
+        state.cards.push(card);
+        if (num >= state.nextCardNumber) state.nextCardNumber = num + 1;
+        atualizados++;
+        return;
+      }
+      if (!card.sold || !card.player || !card.player.name) {
+        card.sold = true;
+        card.player = { name: reg.nome || '', city: reg.cidade || '', phone: reg.telefone || '', vendedor: reg.vendedor || '' };
+        atualizados++;
+      }
+    });
+    if (atualizados > 0) { saveState(); renderAll(); await publicarJogadoresNuvem(true); }
+    if (!silencioso) showToast('☁️ Sincronizado', atualizados + ' cadastro(s) importado(s) da nuvem.');
+    return atualizados;
+  } catch (err) { console.error('Erro ao sincronizar cadastros:', err); if (!silencioso) showToast('❌ Erro', 'Não foi possível baixar os cadastros.'); return 0; }
 }
 
 function renderPreview() {
   const p = document.getElementById('card-preview'); if (!p) return;
   if (cardDesign.layout === 'profissional_acessivel') {
-    let html = `<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: #fff; border: 2px solid #ccc; border-radius: 4px; overflow: hidden; padding: 5mm; display: flex; flex-direction: column; gap: 5mm;">`;
-    const miniBloco = (num) => `
-      <div style="border: 1px solid #000; flex: 1; display: flex; flex-direction: column; padding: 2mm; overflow: hidden;">
-        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #000; margin-bottom: 2mm; padding-bottom: 2mm;">
-          <div>
-            <div style="font-size: 8px; font-weight: bold; color: #1e40af;">${escapeHtml(cardDesign.evento || 'BINGO')}</div>
-            <div style="font-size: 7px; font-weight: bold;">CARTELA Nº ${num}</div>
-            <div style="font-size: 6px;">Data: ${escapeHtml(cardDesign.data)} | Hora: ${escapeHtml(cardDesign.horario)} | Local: ${escapeHtml(cardDesign.municipio)}</div>
-          </div>
-          <div style="width: 40px; height: 40px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 6px; color: #999;">QR CODE</div>
-        </div>
-        <div style="flex: 1; background: #f0f0f0; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 8px; color: #666;">GRADE NUMÉRICA</div>
-        <div style="font-size: 6px; margin-top: 1mm; border-top: 1px dashed #000; padding-top: 1mm; overflow: hidden; max-height: 15px;"><b>PREMIAÇÕES:</b> ${escapeHtml(cardDesign.premio1)} | ${escapeHtml(cardDesign.premio2)} | ...</div>
-        <div style="font-size: 6px; overflow: hidden; max-height: 10px;"><b>REGRAS:</b> ${escapeHtml(cardDesign.regras)}</div>
-      </div>
-      <div style="height: 15mm; flex-shrink: 0; border: 1px dashed #333; background: #f9f9f9; padding: 1mm; display: flex; align-items: center; justify-content: center; font-size: 5px;">
-        CANHOTO DE CADASTRO
-      </div>`;
-    html += miniBloco('1') + miniBloco('2') + '</div>';
-    p.innerHTML = html; return;
+    let html = '<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: #fff; border: 2px solid #ccc; border-radius: 4px; overflow: hidden; padding: 5mm; display: flex; flex-direction: column; gap: 5mm;">';
+    const miniBloco = (num) => '<div style="border: 1px solid #000; flex: 1; display: flex; flex-direction: column; padding: 2mm; overflow: hidden;"><div style="display: flex; justify-content: space-between; border-bottom: 1px solid #000; margin-bottom: 2mm; padding-bottom: 2mm;"><div><div style="font-size: 8px; font-weight: bold; color: #1e40af;">' + escapeHtml(cardDesign.evento || 'BINGO') + '</div><div style="font-size: 7px; font-weight: bold;">CARTELA Nº ' + num + '</div><div style="font-size: 6px;">Data: ' + escapeHtml(cardDesign.data) + ' | Hora: ' + escapeHtml(cardDesign.horario) + ' | Local: ' + escapeHtml(cardDesign.municipio) + '</div></div><div style="width: 40px; height: 40px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 6px; color: #999;">QR CODE</div></div><div style="flex: 1; background: #f0f0f0; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 8px; color: #666;">GRADE NUMÉRICA</div><div style="font-size: 6px; margin-top: 1mm; border-top: 1px dashed #000; padding-top: 1mm; overflow: hidden; max-height: 15px;"><b>PREMIAÇÕES:</b> ' + escapeHtml(cardDesign.premio1) + ' | ' + escapeHtml(cardDesign.premio2) + ' | ...</div><div style="font-size: 6px; overflow: hidden; max-height: 10px;"><b>REGRAS:</b> ' + escapeHtml(cardDesign.regras) + '</div></div><div style="height: 15mm; flex-shrink: 0; border: 1px dashed #333; background: #f9f9f9; padding: 1mm; display: flex; align-items: center; justify-content: center; font-size: 5px;">CANHOTO DE CADASTRO</div>';
+    html += miniBloco('1') + miniBloco('2') + '</div>'; p.innerHTML = html; return;
   }
   if (cardDesign.layout === 'tres_cartelas_arte') {
-    let html = `<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: url('${cardDesign.arteFundoUrl || 'https://via.placeholder.com/600x800?text=Fundo+da+Arte+Aqui'}') center/cover no-repeat; border: 2px solid #ccc; border-radius: 4px; overflow: hidden;">`;
-    const miniGrade = () => {
-      let g = '<div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #000; padding: 1px; width: 80%; margin: 0 auto;">';
-      for(let i=0; i<25; i++) { g += `<div style="background: #fff; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 6px; font-weight: bold; color: #000;">${i===12 ? 'FREE' : Math.floor(Math.random()*75)+1}</div>`; }
-      g += '</div>'; return g;
-    };
-    html += `<div style="position: absolute; top: 5%; left: 4%; width: 45%; display:flex; flex-direction:column; align-items:center;">${miniGrade()}</div>`;
-    html += `<div style="position: absolute; top: 5%; right: 4%; width: 45%; display:flex; flex-direction:column; align-items:center;">${miniGrade()}</div>`;
-    html += `<div style="position: absolute; bottom: 5%; left: 27.5%; width: 45%; display:flex; flex-direction:column; align-items:center;">${miniGrade()}</div>`;
-    html += '</div>'; p.innerHTML = html; return;
+    let html = '<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: url(\'' + (cardDesign.arteFundoUrl || 'https://via.placeholder.com/600x800?text=Fundo+da+Arte+Aqui') + '\') center/cover no-repeat; border: 2px solid #ccc; border-radius: 4px; overflow: hidden;">';
+    const miniGrade = () => { let g = '<div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #000; padding: 1px; width: 80%; margin: 0 auto;">'; for(let i=0; i<25; i++) { g += '<div style="background: #fff; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 6px; font-weight: bold; color: #000;">' + (i===12 ? 'FREE' : Math.floor(Math.random()*75)+1) + '</div>'; } g += '</div>'; return g; };
+    html += '<div style="position: absolute; top: 5%; left: 4%; width: 45%; display:flex; flex-direction:column; align-items:center;">' + miniGrade() + '</div>';
+    html += '<div style="position: absolute; top: 5%; right: 4%; width: 45%; display:flex; flex-direction:column; align-items:center;">' + miniGrade() + '</div>';
+    html += '<div style="position: absolute; bottom: 5%; left: 27.5%; width: 45%; display:flex; flex-direction:column; align-items:center;">' + miniGrade() + '</div></div>';
+    p.innerHTML = html; return;
   }
   if (cardDesign.layout === 'matriz_premios') {
-    let html = `<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: url('${cardDesign.arteFundoUrl || 'https://via.placeholder.com/600x800?text=Fundo+da+Arte+Aqui'}') center/cover no-repeat; border: 2px solid #ccc; border-radius: 4px; overflow: hidden;">`;
-    const miniGrade = () => {
-      let g = '<div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #000; padding: 1px;">';
-      for(let i=0; i<25; i++) { g += `<div style="background: #fff; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 5px; font-weight: bold; color: #000;">${i===12 ? 'FREE' : Math.floor(Math.random()*75)+1}</div>`; }
-      g += '</div>'; return g;
-    };
-    const txtPremio = (num, titulo, valor) => `
-      <div style="text-align: center; margin-bottom: 2px;">
-        <div style="font-size: 6px; font-weight: 900; color: #1e40af;">${num}º PRÊMIO</div>
-        <div style="font-size: 5px; font-weight: 800; color: #dc2626;">${titulo}</div>
-        <div style="font-size: 6px; font-weight: 900; color: #000;">${valor || 'R$ 500'}</div>
-      </div>`;
-    html += `<div style="position: absolute; top: 25%; left: 4%; width: 28%;"><div style="text-align:center; margin-bottom: 2px; font-size: 6px; font-weight:900; color:#1e40af;">MATRIZ</div>${miniGrade()}</div>`;
-    html += `<div style="position: absolute; top: 25%; left: 36%; width: 28%;">${txtPremio(1, 'CARTELA CHEIA', cardDesign.premio1)}${miniGrade()}</div>`;
-    html += `<div style="position: absolute; top: 25%; left: 68%; width: 28%;">${txtPremio(2, 'QUINA', cardDesign.premio2)}${miniGrade()}</div>`;
-    html += `<div style="position: absolute; top: 62%; left: 4%; width: 28%;">${txtPremio(3, 'QUINA', cardDesign.premio3)}${miniGrade()}</div>`;
-    html += `<div style="position: absolute; top: 62%; left: 36%; width: 28%;">${txtPremio(4, 'QUINA', cardDesign.premio4)}${miniGrade()}</div>`;
-    html += `<div style="position: absolute; top: 62%; left: 68%; width: 28%;">${txtPremio(5, 'QUINA', cardDesign.premio5)}${miniGrade()}</div>`;
-    html += '</div>'; p.innerHTML = html; return;
+    let html = '<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: url(\'' + (cardDesign.arteFundoUrl || 'https://via.placeholder.com/600x800?text=Fundo+da+Arte+Aqui') + '\') center/cover no-repeat; border: 2px solid #ccc; border-radius: 4px; overflow: hidden;">';
+    const miniGrade = () => { let g = '<div style="display:grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #000; padding: 1px;">'; for(let i=0; i<25; i++) { g += '<div style="background: #fff; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 5px; font-weight: bold; color: #000;">' + (i===12 ? 'FREE' : Math.floor(Math.random()*75)+1) + '</div>'; } g += '</div>'; return g; };
+    const txtPremio = (num, titulo, valor) => '<div style="text-align: center; margin-bottom: 2px;"><div style="font-size: 6px; font-weight: 900; color: #1e40af;">' + num + 'º PRÊMIO</div><div style="font-size: 5px; font-weight: 800; color: #dc2626;">' + titulo + '</div><div style="font-size: 6px; font-weight: 900; color: #000;">' + (valor || 'R$ 500') + '</div></div>';
+    html += '<div style="position: absolute; top: 25%; left: 4%; width: 28%;"><div style="text-align:center; margin-bottom: 2px; font-size: 6px; font-weight:900; color:#1e40af;">MATRIZ</div>' + miniGrade() + '</div>';
+    html += '<div style="position: absolute; top: 25%; left: 36%; width: 28%;">' + txtPremio(1, 'CARTELA CHEIA', cardDesign.premio1) + miniGrade() + '</div>';
+    html += '<div style="position: absolute; top: 25%; left: 68%; width: 28%;">' + txtPremio(2, 'QUINA', cardDesign.premio2) + miniGrade() + '</div>';
+    html += '<div style="position: absolute; top: 62%; left: 4%; width: 28%;">' + txtPremio(3, 'QUINA', cardDesign.premio3) + miniGrade() + '</div>';
+    html += '<div style="position: absolute; top: 62%; left: 36%; width: 28%;">' + txtPremio(4, 'QUINA', cardDesign.premio4) + miniGrade() + '</div>';
+    html += '<div style="position: absolute; top: 62%; left: 68%; width: 28%;">' + txtPremio(5, 'QUINA', cardDesign.premio5) + miniGrade() + '</div></div>';
+    p.innerHTML = html; return;
   }
   const c = cardDesign.colors;
   const exemploB = [1,6,8,11,13], exemploI = [20,21,22,28,29], exemploN = [32,38,'FREE',42,45], exemploG = [47,50,53,54,55], exemploO = [61,63,67,72,75];
-  function miniCard(titulo, valor) {
-    let h = '<div style="text-align:center;margin-bottom:1px;"><div style="font-size:6px;font-weight:900;color:' + c.head + ';">' + escapeHtml(titulo) + '</div>';
-    if (valor) h += '<div style="font-size:5px;color:#000;font-weight:700;">' + escapeHtml(valor) + '</div>';
-    h += '</div><table style="border-collapse:collapse;width:100%;table-layout:fixed;"><tr>';
-    ['B','I','N','G','O'].forEach(function(l) { h += '<td style="background:#fff;color:#000;font-weight:900;text-align:center;font-size:7px;border:0.8px solid #000;padding:1px 0;font-family:Arial Black,Arial;">' + l + '</td>'; });
-    h += '</tr>';
-    for (let r = 0; r < 5; r++) {
-      h += '<tr>';
-      [exemploB[r], exemploI[r], exemploN[r], exemploG[r], exemploO[r]].forEach(function(cell) {
-        if (cell === 'FREE') h += '<td style="color:#000;background:#fff;font-size:5px;text-align:center;border:0.8px solid #000;padding:1px 0;font-weight:900;">FREE</td>';
-        else h += '<td style="color:#000;background:#fff;font-weight:700;text-align:center;font-size:7px;border:0.8px solid #000;padding:1px 0;">' + String(cell).padStart(2,'0') + '</td>';
-      });
-      h += '</tr>';
-    }
-    h += '</table>'; return h;
-  }
+  function miniCard(titulo, valor) { let h = '<div style="text-align:center;margin-bottom:1px;"><div style="font-size:6px;font-weight:900;color:' + c.head + ';">' + escapeHtml(titulo) + '</div>'; if (valor) h += '<div style="font-size:5px;color:#000;font-weight:700;">' + escapeHtml(valor) + '</div>'; h += '</div><table style="border-collapse:collapse;width:100%;table-layout:fixed;"><tr>'; ['B','I','N','G','O'].forEach(function(l) { h += '<td style="background:#fff;color:#000;font-weight:900;text-align:center;font-size:7px;border:0.8px solid #000;padding:1px 0;font-family:Arial Black,Arial;">' + l + '</td>'; }); h += '</tr>'; for (let r = 0; r < 5; r++) { h += '<tr>'; [exemploB[r], exemploI[r], exemploN[r], exemploG[r], exemploO[r]].forEach(function(cell) { if (cell === 'FREE') h += '<td style="color:#000;background:#fff;font-size:5px;text-align:center;border:0.8px solid #000;padding:1px 0;font-weight:900;">FREE</td>'; else h += '<td style="color:#000;background:#fff;font-weight:700;text-align:center;font-size:7px;border:0.8px solid #000;padding:1px 0;">' + String(cell).padStart(2,'0') + '</td>'; }); h += '</tr>'; } h += '</table>'; return h; }
   const mini1 = ['1º PRÊMIO:', cardDesign.premio1], mini2 = ['2º PRÊMIO:', cardDesign.premio2], mini3 = ['3º PRÊMIO:', cardDesign.premio3], mini4 = ['4º PRÊMIO:', cardDesign.premio4], mini5 = ['5º PRÊMIO:', cardDesign.premio5], mini6 = ['6º PRÊMIO:', cardDesign.premio6];
-  let html = '<div style="background:#fff;padding:6px;color:#000;font-family:Arial,sans-serif;font-size:8px;"><div style="border:1px solid #333;">';
-  html += '<div style="position:relative;background:' + c.head + ';color:#fff;padding:6px 8px;text-align:center;">';
-  html += '<div style="font-size:11px;font-weight:900;letter-spacing:1.5px;font-family:Arial Black,Arial;">BINGO ELETRÔNICO</div>';
-  html += '<div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:#fff;padding:2px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:6px;color:#999;">QR</div></div>';
-  html += '<div style="background:#f0f4fa;padding:4px 8px;border-bottom:0.5px solid #ccc;">';
-  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:3px;align-items:end;"><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">BINGO DA</div><div style="font-size:8px;color:' + c.head + ';font-weight:900;">' + escapeHtml((cardDesign.evento || 'PASCOM').replace(/BINGO DA\s*/i,'')) + '</div></div><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">NÚMERO</div><div style="font-size:10px;font-weight:900;">1</div></div></div>';
+  let html = '<div style="background:#fff;padding:6px;color:#000;font-family:Arial,sans-serif;font-size:8px;"><div style="border:1px solid #333;"><div style="position:relative;background:' + c.head + ';color:#fff;padding:6px 8px;text-align:center;"><div style="font-size:11px;font-weight:900;letter-spacing:1.5px;font-family:Arial Black,Arial;">BINGO ELETRÔNICO</div><div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:#fff;padding:2px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:6px;color:#999;">QR</div></div>';
+  html += '<div style="background:#f0f4fa;padding:4px 8px;border-bottom:0.5px solid #ccc;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:3px;align-items:end;"><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">BINGO DA</div><div style="font-size:8px;color:' + c.head + ';font-weight:900;">' + escapeHtml((cardDesign.evento || 'PASCOM').replace(/BINGO DA\s*/i,'')) + '</div></div><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">NÚMERO</div><div style="font-size:10px;font-weight:900;">1</div></div></div>';
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:3px;align-items:end;"><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">DATA</div><div style="font-size:8px;color:' + c.head + ';font-weight:900;">' + escapeHtml(cardDesign.data || '__/__/____') + '</div></div><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">HORÁRIO</div><div style="font-size:8px;color:' + c.head + ';font-weight:900;">' + escapeHtml(cardDesign.horario || '__:__') + '</div></div></div>';
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:3px;align-items:end;"><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">MUNICÍPIO</div><div style="font-size:6px;color:' + c.head + ';font-weight:900;">' + escapeHtml(cardDesign.municipio || '__________') + '</div></div><div style="text-align:center;line-height:1.1;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">PARÓQUIA</div><div style="font-size:6px;color:' + c.head + ';font-weight:900;">' + escapeHtml(cardDesign.paroquia || '__________') + '</div></div></div>';
   if (cardDesign.valorCartela) html += '<div style="text-align:center;margin-top:3px;"><div style="font-size:5px;color:' + c.head + ';font-weight:700;">💰 VALOR DA CARTELA</div><div style="font-size:10px;color:' + c.head + ';font-weight:900;">' + escapeHtml(cardDesign.valorCartela) + '</div></div>';
-  html += '</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:3px 5px;border-bottom:0.5px solid #ccc;">' + '<div>' + miniCard(mini1[0], mini1[1]) + '</div>' + '<div>' + miniCard(mini2[0], mini2[1]) + '</div>' + '<div>' + miniCard(mini3[0], mini3[1]) + '</div></div>';
-  html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:3px 5px;">' + '<div>' + miniCard(mini4[0], mini4[1]) + '</div>' + '<div>' + miniCard(mini5[0], mini5[1]) + '</div>' + '<div>' + miniCard(mini6[0], mini6[1]) + '</div></div></div>';
+  html += '</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:3px 5px;border-bottom:0.5px solid #ccc;"><div>' + miniCard(mini1[0], mini1[1]) + '</div><div>' + miniCard(mini2[0], mini2[1]) + '</div><div>' + miniCard(mini3[0], mini3[1]) + '</div></div>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:3px 5px;"><div>' + miniCard(mini4[0], mini4[1]) + '</div><div>' + miniCard(mini5[0], mini5[1]) + '</div><div>' + miniCard(mini6[0], mini6[1]) + '</div></div></div>';
   html += '<div style="text-align:center;font-size:7px;color:#666;margin:4px 0;letter-spacing:1px;">✂ - - - - - - DESTACAR AQUI - - - - - -</div>';
   html += '<div style="border:1px solid #333;"><div style="background:' + c.head + ';color:#fff;text-align:center;padding:4px 0;"><div style="font-size:10px;font-weight:900;letter-spacing:3px;font-family:Arial Black,Arial;">FICHA</div></div><div style="background:#f0f4fa;padding:5px 8px;"><div style="display:flex;align-items:flex-end;gap:3px;font-size:7px;color:' + c.head + ';font-weight:800;"><div style="flex:2;display:flex;align-items:flex-end;gap:2px;"><div>NOME:</div><div style="flex:1;border-bottom:1px solid #000;height:8px;"></div></div><div style="flex:1.2;display:flex;align-items:flex-end;gap:2px;"><div>CEL:</div><div style="flex:1;border-bottom:1px solid #000;height:8px;"></div></div><div style="flex:1.5;display:flex;align-items:flex-end;gap:2px;"><div>CIDADE:</div><div style="flex:1;border-bottom:1px solid #000;height:8px;"></div></div><div style="flex:1.2;display:flex;align-items:flex-end;gap:2px;"><div>VEND.:</div><div style="flex:1;border-bottom:1px solid #000;height:8px;"></div></div></div></div></div></div>';
   p.innerHTML = html; p.style.background = '#fff';
@@ -1155,47 +848,32 @@ function salvarDesign() { updateDesignPreview(); saveDesign(); publicarEventoNuv
 function resetarDesign() { if (!confirm('🔄 Restaurar padrão?')) return; cardDesign = JSON.parse(JSON.stringify(DEFAULT_DESIGN)); saveDesign(); aplicarDesignNaUI(); showToast('🔄 Restaurado', ''); }
 function carregarModelos() { try { return JSON.parse(localStorage.getItem(MODELOS_KEY) || '[]'); } catch(e) { return []; } }
 function salvarModelos(l) { localStorage.setItem(MODELOS_KEY, JSON.stringify(l)); }
-function salvarModelo() {
-  const nome = document.getElementById('modelo-nome').value.trim();
-  if (!nome) return showToast('⚠️', 'Dê um nome ao modelo.');
-  updateDesignPreview();
-  let m = carregarModelos();
-  if (m.find(function(x) { return x.nome === nome; })) { if (!confirm('Substituir?')) return; m = m.filter(function(x) { return x.nome !== nome; }); }
-  m.push({ nome: nome, design: JSON.parse(JSON.stringify(cardDesign)) });
-  salvarModelos(m); document.getElementById('modelo-nome').value = ''; renderModelos();
-  showToast('💾 Salvo', '"' + nome + '"');
-}
-function renderModelos() {
-  const c = document.getElementById('modelos-list'); if (!c) return;
-  const m = carregarModelos();
-  if (m.length === 0) { c.innerHTML = '<p style="color:var(--text-dim);font-size:0.8rem;text-align:center;padding:10px;">Nenhum modelo salvo.</p>'; return; }
-  c.innerHTML = m.map(function(x, i) { return '<div class="modelo-item"><div style="flex:1;" onclick="aplicarModelo(' + i + ')"><div class="nome">' + escapeHtml(x.nome) + '</div></div><div class="actions"><button onclick="event.stopPropagation(); aplicarModelo(' + i + ')">▶️</button><button class="del" onclick="event.stopPropagation(); deletarModelo(' + i + ')">🗑️</button></div></div>'; }).join('');
-}
+function salvarModelo() { const nome = document.getElementById('modelo-nome').value.trim(); if (!nome) return showToast('⚠️', 'Dê um nome ao modelo.'); updateDesignPreview(); let m = carregarModelos(); if (m.find(function(x) { return x.nome === nome; })) { if (!confirm('Substituir?')) return; m = m.filter(function(x) { return x.nome !== nome; }); } m.push({ nome: nome, design: JSON.parse(JSON.stringify(cardDesign)) }); salvarModelos(m); document.getElementById('modelo-nome').value = ''; renderModelos(); showToast('💾 Salvo', '"' + nome + '"'); }
+function renderModelos() { const c = document.getElementById('modelos-list'); if (!c) return; const m = carregarModelos(); if (m.length === 0) { c.innerHTML = '<p style="color:var(--text-dim);font-size:0.8rem;text-align:center;padding:10px;">Nenhum modelo salvo.</p>'; return; } c.innerHTML = m.map(function(x, i) { return '<div class="modelo-item"><div style="flex:1;" onclick="aplicarModelo(' + i + ')"><div class="nome">' + escapeHtml(x.nome) + '</div></div><div class="actions"><button onclick="event.stopPropagation(); aplicarModelo(' + i + ')">▶️</button><button class="del" onclick="event.stopPropagation(); deletarModelo(' + i + ')">🗑️</button></div></div>'; }).join(''); }
 function aplicarModelo(i) { const m = carregarModelos(); if (!m[i]) return; cardDesign = JSON.parse(JSON.stringify(m[i].design)); saveDesign(); aplicarDesignNaUI(); showToast('✅ Aplicado', m[i].nome); }
 function deletarModelo(i) { const m = carregarModelos(); if (!m[i]) return; if (!confirm('Apagar?')) return; m.splice(i, 1); salvarModelos(m); renderModelos(); showToast('🗑️ Removido', ''); }
 
-/* ===== FUNÇÕES AUXILIARES E RESTANTES DO SISTEMA ===== */
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function showToast(title, msg) { const t = document.getElementById('toast'); document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
-function doLogin() {
-  const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value;
-  const err = document.getElementById('login-error');
-  if (u === CREDENTIALS.user && p === CREDENTIALS.pass) { state.user = u; document.getElementById('op-user').textContent = u; showScreen('entry'); err.textContent = ''; }
-  else { err.textContent = '❌ Usuário ou senha inválidos.'; }
-}
+function doLogin() { const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value; const err = document.getElementById('login-error'); if (u === CREDENTIALS.user && p === CREDENTIALS.pass) { state.user = u; document.getElementById('op-user').textContent = u; showScreen('entry'); err.textContent = ''; } else { err.textContent = '❌ Usuário ou senha inválidos.'; } }
 function logout() { state.user = null; document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; showScreen('login'); }
 function showScreen(s) {
   document.getElementById('screen-login').style.display = s === 'login' ? 'flex' : 'none';
   document.getElementById('screen-entry').style.display = s === 'entry' ? 'flex' : 'none';
   document.getElementById('screen-operator').style.display = s === 'operator' ? 'flex' : 'none';
   document.getElementById('screen-public').style.display = s === 'public' ? 'flex' : 'none';
-  if (s === 'operator') { renderAll(); }
+  if (s === 'operator') { renderAll(); sincronizarCadastros(true); }
   if (s === 'public') { renderPublic(); }
 }
-function switchTab(t, btn) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.getElementById('tab-' + t).classList.add('active'); if (t === 'cartelas') { renderCardsList(); publicarCartelasNuvem(true); } if (t === 'jogadores') renderPlayersTable(); if (t === 'design') updateDesignPreview(); }
+function switchTab(t, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.getElementById('tab-' + t).classList.add('active');
+  if (t === 'cartelas') { renderCardsList(); publicarCartelasNuvem(true); }
+  if (t === 'jogadores') { renderPlayersTable(); sincronizarCadastros(true); }
+  if (t === 'design') updateDesignPreview();
+}
 function renderAll() { renderBalls(); renderWinners(); renderNext(); renderStats(); renderCardsList(); renderPlayersTable(); }
 
-/* ===== FUNÇÕES DE SORTEIO E CARTELAS (BASE DO SISTEMA) ===== */
 function renderBalls() {
   const g = document.getElementById('op-balls-grid'); if (!g) return;
   let html = '';
@@ -1203,12 +881,12 @@ function renderBalls() {
     for (let n = COLUNAS[col].min; n <= COLUNAS[col].max; n++) {
       const isDrawn = state.drawnSet.has(col + n);
       const isLast = state.drawn.length > 0 && state.drawn[state.drawn.length - 1].letter === col && state.drawn[state.drawn.length - 1].number === n;
-      html += `<div class="ball ${isDrawn ? (isLast ? 'last' : 'drawn') : 'available'}" onclick="toggleBall('${col}', ${n})">${isDrawn ? (isLast ? '⭐' : '✓') : n}</div>`;
+      html += '<div class="ball ' + (isDrawn ? (isLast ? 'last' : 'drawn') : 'available') + '" onclick="toggleBall(\'' + col + '\', ' + n + ')">' + (isDrawn ? (isLast ? '⭐' : '✓') : n) + '</div>';
     }
   });
   g.innerHTML = html;
 }
-function renderWinners() { /* Implementação base */ const el = document.getElementById('op-winners'); if (el) el.innerHTML = state.winners.length ? state.winners.map(w => `<div class="winner-item"><div class="name">${escapeHtml(w.name || 'Jogador')}</div><div class="pattern">${escapeHtml(w.pattern || '')}</div><div class="ball-tag">${w.ball || ''}</div></div>`).join('') : '<p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p>'; }
+function renderWinners() { const el = document.getElementById('op-winners'); if (el) el.innerHTML = state.winners.length ? state.winners.map(w => '<div class="winner-item"><div class="name">' + escapeHtml(w.name || 'Jogador') + '</div><div class="pattern">' + escapeHtml(w.pattern || '') + '</div><div class="ball-tag">' + (w.ball || '') + '</div></div>').join('') : '<p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p>'; }
 function renderNext() { const el = document.getElementById('op-next'); if (el) el.innerHTML = ''; }
 function renderStats() {
   const total = state.cards.length, sold = state.cards.filter(c => c.sold).length, unsold = total - sold;
@@ -1216,29 +894,58 @@ function renderStats() {
   set('op-cards-count', total); set('op-sold-count', sold); set('op-unsold-count', unsold);
   set('op-drawn-count', state.drawn.length); set('op-remaining-count', 75 - state.drawn.length);
   set('op-drawn-footer', state.drawn.length); set('op-winners-footer', state.winners.length);
-  const lb = document.getElementById('op-last-ball');
-  if (lb) lb.textContent = state.drawn.length ? (state.drawn[state.drawn.length - 1].letter + state.drawn[state.drawn.length - 1].number) : '--';
+  const lb = document.getElementById('op-last-ball'); if (lb) lb.textContent = state.drawn.length ? (state.drawn[state.drawn.length - 1].letter + state.drawn[state.drawn.length - 1].number) : '--';
+  const badge = document.getElementById('op-status-badge'); if (badge) { badge.className = 'status-badge ' + (state.roundStatus === 'running' ? 'running' : state.roundStatus === 'ended' ? 'ended' : 'idle'); badge.textContent = state.roundStatus === 'running' ? '🟢 Em andamento' : state.roundStatus === 'ended' ? '⚪ Encerrado' : '⚪ Não iniciado'; }
 }
 function renderCardsList() {
   const list = document.getElementById('cards-list'); const count = document.getElementById('cards-list-count'); if (!list) return;
-  count.textContent = state.cards.length;
-  list.innerHTML = state.cards.map(c => `<div class="card-row ${c.sold ? 'sold' : 'unsold'}"><div><div class="card-num">${c.id}</div><div class="card-player">${c.sold ? escapeHtml(c.player.name) : 'Disponível'}</div></div><div class="card-status">${c.sold ? 'Vendida' : 'Disponível'}</div></div>`).join('');
+  const q = (document.getElementById('card-search') || {}).value || '';
+  const filter = (document.getElementById('card-filter') || {}).value || 'all';
+  let arr = state.cards.filter(c => {
+    if (q && !(c.id || '').toLowerCase().includes(q.toLowerCase())) return false;
+    if (filter === 'sold' && !c.sold) return false;
+    if (filter === 'unsold' && c.sold) return false;
+    return true;
+  });
+  count.textContent = arr.length;
+  list.innerHTML = arr.length ? arr.map(c => '<div class="card-row ' + (c.sold ? 'sold' : 'unsold') + '" onclick="openCardModal(\'' + c.id + '\')"><div><div class="card-num">' + c.id + '</div><div class="card-player">' + (c.sold && c.player ? escapeHtml(c.player.name) : 'Disponível') + '</div></div><div class="card-status ' + (c.sold ? 'sold' : 'unsold') + '">' + (c.sold ? 'Vendida' : 'Disponível') + '</div></div>').join('') : '<p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhuma cartela.</p>';
 }
 function renderPlayersTable() {
   const tb = document.getElementById('players-tbody'); if (!tb) return;
-  const sold = state.cards.filter(c => c.sold && c.player.name);
-  tb.innerHTML = sold.map(c => `<tr><td>${c.id}</td><td>✅</td><td>${escapeHtml(c.player.name)}</td><td>${escapeHtml(c.player.city || '')}</td><td>${escapeHtml(c.player.phone || '')}</td><td>${escapeHtml(c.player.vendedor || '')}</td></tr>`).join('');
+  const q = (document.getElementById('player-search') || {}).value || '';
+  let sold = state.cards.filter(c => c.sold && c.player && c.player.name);
+  if (q) sold = sold.filter(c => (c.id + ' ' + c.player.name + ' ' + (c.player.city || '')).toLowerCase().includes(q.toLowerCase()));
+  tb.innerHTML = sold.length ? sold.map(c => '<tr><td>' + c.id + '</td><td>✅</td><td>' + escapeHtml(c.player.name) + '</td><td>' + escapeHtml(c.player.city || '') + '</td><td>' + escapeHtml(c.player.phone || '') + '</td><td>' + escapeHtml(c.player.vendedor || '') + '</td></tr>').join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:20px;">Nenhum jogador cadastrado ainda.</td></tr>';
 }
-function renderPublic() { renderPublicBalls(); }
+function renderPublic() {
+  ['B','I','N','G','O'].forEach(col => {
+    const el = document.getElementById('pub-col-' + col); if (!el) return;
+    let h = '';
+    for (let n = COLUNAS[col].min; n <= COLUNAS[col].max; n++) {
+      const isDrawn = state.drawnSet.has(col + n);
+      const isLast = state.drawn.length > 0 && state.drawn[state.drawn.length - 1].letter === col && state.drawn[state.drawn.length - 1].number === n;
+      h += '<div class="pub-ball ' + (isDrawn ? (isLast ? 'last' : 'drawn') : 'not-drawn') + '">' + n + '</div>';
+    }
+    el.innerHTML = h;
+  });
+  const last = state.drawn.length ? state.drawn[state.drawn.length - 1] : null;
+  const lbd = document.getElementById('pub-last-ball-display');
+  if (lbd) { if (last) { lbd.className = 'last-ball-display'; lbd.textContent = last.letter + last.number; } else { lbd.className = 'last-ball-display idle'; lbd.textContent = '--'; } }
+  const dc = document.getElementById('pub-drawn-count'); if (dc) dc.textContent = state.drawn.length;
+  const rc = document.getElementById('pub-remaining-count'); if (rc) rc.textContent = 75 - state.drawn.length;
+  const hist = document.getElementById('pub-history-list');
+  if (hist) hist.innerHTML = state.drawn.length ? state.drawn.map((b, i) => '<span class="pub-history-ball ' + (i === state.drawn.length - 1 ? 'latest' : '') + '">' + b.letter + b.number + '</span>').join('') : '<span style="color:var(--text-dim);">Nenhuma bola sorteada ainda.</span>';
+  const badge = document.getElementById('pub-status-badge'); if (badge) { badge.className = 'status-badge ' + (state.roundStatus === 'running' ? 'running' : state.roundStatus === 'ended' ? 'ended' : 'idle'); badge.textContent = state.roundStatus === 'running' ? '🟢 Em andamento' : state.roundStatus === 'ended' ? '⚪ Encerrado' : '⚪ Não iniciado'; }
+}
 
-/* ===== FUNÇÕES DE GERAÇÃO E AÇÕES ===== */
 function openGenModal() { document.getElementById('gen-modal').classList.add('show'); updateGenSummary(); }
 function closeGenModal() { document.getElementById('gen-modal').classList.remove('show'); }
 function setPreset(q, btn) { document.getElementById('gen-qty').value = q; document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); updateGenSummary(); }
 function updateGenSummary() { const q = parseInt(document.getElementById('gen-qty').value || 0, 10); document.getElementById('gen-total').textContent = q + ' cartelas'; }
 function gerarCartelaUnica() {
   function gerarColuna(min, max) { const arr = []; while (arr.length < 5) { const n = Math.floor(Math.random() * (max - min + 1)) + min; if (!arr.includes(n)) arr.push(n); } return arr; }
-  return { B: gerarColuna(1, 15), I: gerarColuna(16, 30), N: [...gerarColuna(31, 45).slice(0, 2), 'FREE', ...gerarColuna(31, 45).slice(3, 5)], G: gerarColuna(46, 60), O: gerarColuna(61, 75) };
+  const nCol = gerarColuna(31, 45);
+  return { B: gerarColuna(1, 15), I: gerarColuna(16, 30), N: [nCol[0], nCol[1], 'FREE', nCol[2], nCol[3]], G: gerarColuna(46, 60), O: gerarColuna(61, 75) };
 }
 function doGenerateCards() {
   const q = parseInt(document.getElementById('gen-qty').value || 0, 10);
@@ -1249,23 +956,22 @@ function doGenerateCards() {
     state.cards.push({ id, number: num, ...gerarCartelaUnica(), sold: false, player: {} });
   }
   saveState(); closeGenModal(); renderAll();
-  publicarCartelasNuvem(true); // Publica automaticamente as cartelas no Supabase
+  publicarCartelasNuvem(true);
   showToast('✅ Cartelas geradas', q + ' cartelas criadas e publicadas para cadastro.');
 }
 function startBingo() { state.roundStatus = 'running'; saveState(); publicarEstadoNuvem(true); renderAll(); }
 function endBingo() { state.roundStatus = 'ended'; saveState(); publicarEstadoNuvem(true); renderAll(); }
-function toggleBall(col, num) { /* Implementação base */ const key = col + num; if (state.drawnSet.has(key)) { state.drawnSet.delete(key); state.drawn = state.drawn.filter(b => b.letter !== col || b.number !== num); } else { state.drawnSet.add(key); state.drawn.push({ letter: col, number: num }); } saveState(); publicarEstadoNuvem(true); renderAll(); }
+function toggleBall(col, num) { const key = col + num; if (state.drawnSet.has(key)) { state.drawnSet.delete(key); state.drawn = state.drawn.filter(b => b.letter !== col || b.number !== num); } else { state.drawnSet.add(key); state.drawn.push({ letter: col, number: num }); } saveState(); publicarEstadoNuvem(true); renderAll(); }
 function undoLastBall() { if (state.drawn.length) { const b = state.drawn.pop(); state.drawnSet.delete(b.letter + b.number); saveState(); publicarEstadoNuvem(true); renderAll(); } }
 function announceWinner() { showToast('📢 Ganhador', 'Função de anúncio ativa.'); }
 function togglePattern(p, v) { state.patterns[p] = v; saveState(); }
 function resetRound() { if (!confirm('Reiniciar?')) return; state.drawn = []; state.drawnSet.clear(); state.winners = []; state.roundStatus = 'idle'; saveState(); publicarEstadoNuvem(true); renderAll(); }
 function endRound() { state.roundStatus = 'ended'; saveState(); publicarEstadoNuvem(true); renderAll(); }
-function sincronizarCadastros() { showToast('☁️ Nuvem', 'Sincronizando...'); }
-function verCadastrosNuvem() { showToast('📋 Cadastros', 'Abrindo visualização...'); }
-function copiarLinkCadastro() { navigator.clipboard.writeText(CADASTRO_DOMAIN).then(() => showToast('🔗 Copiado', CADASTRO_DOMAIN)); }
+function verCadastrosNuvem() { sincronizarCadastros(false); }
+function copiarLinkCadastro() { const url = CADASTRO_DOMAIN + '?v=3'; navigator.clipboard.writeText(url).then(() => showToast('🔗 Copiado', url)).catch(() => prompt('Copie o link:', url)); }
 function changeCredentials() { const u = document.getElementById('sec-new-user').value.trim(), p = document.getElementById('sec-new-pass').value, cp = document.getElementById('sec-current-pass').value; if (cp !== CREDENTIALS.pass) return showToast('❌', 'Senha atual incorreta.'); if (u) CREDENTIALS.user = u; if (p) CREDENTIALS.pass = p; saveCredentials(CREDENTIALS); showToast('✅', 'Credenciais salvas.'); }
 function exportBackup() { const blob = new Blob([JSON.stringify(state)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup.json'; a.click(); }
-function importBackup(inp) { /* Implementação base */ }
+function importBackup(inp) { /* implementação base */ }
 function resetarIdsImportados() { showToast('🔧', 'IDs resetados.'); }
 function clearSavedState() { if (confirm('Apagar dados locais?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
 function limparSupabase() { if (confirm('Apagar nuvem?')) { showToast('🗑️', 'Nuvem limpa.'); } }
@@ -1274,10 +980,11 @@ function printTestDesign() { window.print(); }
 function exportCardsCSV() { showToast('📄 CSV', 'Exportando...'); }
 function exportPlayersCSV() { showToast('📄 CSV', 'Exportando...'); }
 function ativarAudioPublico() { enableAudio(); showToast('🔊', 'Áudio ativado.'); }
-function renderPublicBalls() { /* Implementação base */ }
+function closeModal() { document.getElementById('card-modal').classList.remove('show'); }
+function openCardModal(id) { const c = state.cards.find(x => x.id === id); if (!c) return; document.getElementById('modal-card-title').textContent = c.id; document.getElementById('card-modal').classList.add('show'); }
 
-/* ===== INICIALIZAÇÃO ===== */
 loadDesign(); loadAudioSettings(); loadState(); aplicarDesignNaUI(); renderAll();
+setInterval(function() { sincronizarCadastros(true); }, 15000);
 </script>
 </body>
 </html>
