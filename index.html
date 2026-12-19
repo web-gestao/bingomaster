@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0e1a">
-<title>BingoMaster — Operador v1.1.1</title>
+<title>BingoMaster — Operador v1.1.2</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
@@ -275,7 +275,7 @@ input, select, textarea { font-family: inherit; }
 <div id="screen-login">
   <div class="login-box">
     <div class="login-logo">🎱 BINGOMASTER</div>
-    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.1</span></div>
+    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.2</span></div>
     <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
     <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
     <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
@@ -300,7 +300,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — OPERADOR</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.1</span>
+      <span class="version-badge">v1.1.2</span>
       <span class="header-clock" id="op-header-clock">--:--:--</span>
       <span class="status-badge idle" id="op-status-badge">⚪ Não iniciado</span>
       <span>👤 <strong id="op-user">admin</strong></span>
@@ -532,7 +532,7 @@ input, select, textarea { font-family: inherit; }
     <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
     <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
     <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
-    <span class="footer-version">v1.1.1</span>
+    <span class="footer-version">v1.1.2</span>
   </div>
 </div>
 
@@ -543,7 +543,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — PAINEL PÚBLICO</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.1</span>
+      <span class="version-badge">v1.1.2</span>
       <span class="header-clock" id="pub-header-clock">--:--:--</span>
       <span class="status-badge idle" id="pub-status-badge">⚪ Não iniciado</span>
       <button class="btn-back" onclick="ativarAudioPublico()" id="btn-audio-public" style="font-size:0.75rem;">🔇 Som</button>
@@ -640,7 +640,7 @@ input, select, textarea { font-family: inherit; }
 
 <script>
 /* ============ VERSÃO ============ */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 
 /* ============ REDIRECIONAMENTO INTELIGENTE CELULAR ============ */
 (function() {
@@ -777,7 +777,7 @@ async function publicarCartelasNuvem(silencioso) {
   } catch(e) { console.error('Erro ao publicar cartelas:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar as cartelas.'); return false; }
 }
 
-/* ============ SINCRONIZAR CADASTROS (corrigido) ============ */
+/* ============ SINCRONIZAR CADASTROS (v1.1.2) ============ */
 async function sincronizarCadastros(silencioso) {
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
@@ -803,7 +803,11 @@ async function sincronizarCadastros(silencioso) {
     });
 
     const chaves = Object.keys(mapa);
-    if (chaves.length === 0) { if (!silencioso) showToast('📭 Nuvem vazia', 'Nenhum cadastro encontrado.'); return 0; }
+    if (chaves.length === 0) {
+      renderAll();
+      if (!silencioso) showToast('📭 Nuvem vazia', 'Nenhum cadastro encontrado.');
+      return 0;
+    }
 
     let atualizados = 0;
     chaves.forEach(cid => {
@@ -824,21 +828,91 @@ async function sincronizarCadastros(silencioso) {
       }
     });
 
-    if (atualizados > 0) { saveState(); renderAll(); }
+    saveState();
+    renderAll();
     if (!silencioso) showToast('☁️ Sincronizado', atualizados > 0 ? atualizados + ' cadastro(s) importado(s).' : 'Tudo já estava atualizado.');
     return atualizados;
-  } catch (err) { console.error('Erro ao sincronizar cadastros:', err); if (!silencioso) showToast('❌ Erro', 'Não foi possível baixar os cadastros.'); return 0; }
+  } catch (err) {
+    console.error('Erro ao sincronizar cadastros:', err);
+    if (!silencioso) showToast('❌ Erro', 'Não foi possível baixar os cadastros.');
+    return 0;
+  }
 }
 
-/* ============ LIMPAR NUVEM (corrigido) ============ */
+/* ============ LIMPAR NUVEM (v1.1.2 — sem erro 400) ============ */
 async function limparSupabase() {
-  if (!confirm('Apagar TODOS os dados da nuvem (cadastros, jogadores, estado, cartelas)?')) return;
+  if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem e zerar a rodada atual?\n\nAs cartelas geradas continuarão disponíveis para novos cadastros.')) return;
+  showToast('🗑️ Limpando...', 'Apagando registros na nuvem...');
   try {
-    const del1 = await fetch(SUPABASE_URL + '/rest/v1/cadastros?id=gt.0', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
-    const del2 = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=in.(estado_atual,jogadores,cartelas)', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
-    if (del1.ok && del2.ok) showToast('🗑️ Nuvem limpa', 'Cadastros, jogadores, estado e cartelas removidos.');
-    else showToast('⚠️ Parcial', 'Status: ' + del1.status + ' / ' + del2.status + '. Verifique RLS.');
-  } catch(e) { console.error(e); showToast('❌ Erro', 'Não foi possível limpar a nuvem.'); }
+    let apagadosCad = 0;
+
+    // 1) Lista todos os cadastros e apaga cada um usando cartela_id (não usa a coluna id, evitando 400)
+    const resList = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    if (resList.ok) {
+      const lista = await resList.json();
+      if (Array.isArray(lista) && lista.length > 0) {
+        for (const reg of lista) {
+          let filtro = null;
+          if (reg.cartela_id) filtro = 'cartela_id=eq.' + encodeURIComponent(reg.cartela_id);
+          else if (reg.id !== undefined && reg.id !== null) filtro = 'id=eq.' + encodeURIComponent(reg.id);
+          if (!filtro) continue;
+          const r = await fetch(SUPABASE_URL + '/rest/v1/cadastros?' + filtro, {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' }
+          });
+          if (r.ok) apagadosCad++;
+        }
+      }
+      // Verifica se sobrou algo e tenta DELETE direto sem filtro como fallback
+      const chk = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=cartela_id', {
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+      });
+      if (chk.ok) {
+        const sobra = await chk.json();
+        if (Array.isArray(sobra) && sobra.length > 0) {
+          const rFallback = await fetch(SUPABASE_URL + '/rest/v1/cadastros', {
+            method: 'DELETE',
+            headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' }
+          });
+          if (rFallback.ok) apagadosCad += sobra.length;
+        }
+      }
+    } else {
+      // Fallback direto se nem o GET funcionar
+      await fetch(SUPABASE_URL + '/rest/v1/cadastros', {
+        method: 'DELETE',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' }
+      });
+    }
+
+    // 2) Apaga jogadores e estado_atual do estado_bingo (um por um para evitar qualquer problema de sintaxe)
+    for (const chave of ['jogadores', 'estado_atual']) {
+      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.' + chave, {
+        method: 'DELETE',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' }
+      });
+    }
+
+    // 3) Zera as vendas e sorteio no estado local para refletir a nuvem limpa
+    state.cards.forEach(function(c) { c.sold = false; c.player = {}; });
+    state.drawn = [];
+    state.drawnSet.clear();
+    state.winners = [];
+    state.roundStatus = 'idle';
+    saveState();
+    renderAll();
+
+    // 4) Mantém a lista de cartelas publicada para o cadastro continuar aceitando as cartelas existentes
+    if (state.cards.length > 0) await publicarCartelasNuvem(true);
+    await publicarEstadoNuvem(true);
+
+    showToast('🗑️ Nuvem limpa!', apagadosCad + ' cadastro(s) removido(s). Cartelas prontas para novos cadastros.');
+  } catch(e) {
+    console.error('Erro ao limpar nuvem:', e);
+    showToast('❌ Erro', 'Não foi possível limpar a nuvem.');
+  }
 }
 
 function renderPreview() {
@@ -894,7 +968,7 @@ function aplicarModelo(i) { const m = carregarModelos(); if (!m[i]) return; card
 function deletarModelo(i) { const m = carregarModelos(); if (!m[i]) return; if (!confirm('Apagar?')) return; m.splice(i, 1); salvarModelos(m); renderModelos(); showToast('🗑️ Removido', ''); }
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function showToast(title, msg) { const t = document.getElementById('toast'); document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+function showToast(title, msg) { const t = document.getElementById('toast'); document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
 function doLogin() { const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value; const err = document.getElementById('login-error'); if (u === CREDENTIALS.user && p === CREDENTIALS.pass) { state.user = u; document.getElementById('op-user').textContent = u; showScreen('entry'); err.textContent = ''; } else { err.textContent = '❌ Usuário ou senha inválidos.'; } }
 function logout() { state.user = null; document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; showScreen('login'); }
 function showScreen(s) {
