@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0e1a">
-<title>BingoMaster — Operador</title>
+<title>BingoMaster — Operador v1.1.1</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
@@ -60,6 +60,7 @@ input, select, textarea { font-family: inherit; }
 .app-header .brand { font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; background: linear-gradient(135deg, var(--gold), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 .app-header .meta { display: flex; gap: 20px; align-items: center; font-size: 0.9rem; color: var(--text-dim); flex-wrap: wrap; }
 .header-clock { background: var(--bg-card); padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); color: var(--gold); font-weight: 700; font-size: 0.85rem; }
+.version-badge { background: var(--bg-card); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-dim); font-weight: 700; font-size: 0.75rem; letter-spacing: 1px; }
 .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
 .status-badge.idle { background: rgba(239,68,68,0.2); color: var(--red); border: 1px solid var(--red); }
 .status-badge.running { background: rgba(34,197,94,0.2); color: var(--green); border: 1px solid var(--green); }
@@ -118,6 +119,7 @@ input, select, textarea { font-family: inherit; }
 .op-footer { display: flex; align-items: center; justify-content: space-around; padding: 12px 24px; background: var(--bg-panel); border-top: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; gap: 12px; }
 .op-footer .last-ball-badge { display: flex; align-items: center; gap: 10px; }
 .op-footer .last-ball-badge .circle { width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #1a1a1a; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+.footer-version { color: var(--text-dim); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; }
 #screen-public { display: none; min-height: 100vh; flex-direction: column; }
 .pub-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; flex: 1; }
 .pub-block { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
@@ -273,7 +275,7 @@ input, select, textarea { font-family: inherit; }
 <div id="screen-login">
   <div class="login-box">
     <div class="login-logo">🎱 BINGOMASTER</div>
-    <div class="login-sub">Acesso Restrito — Operador</div>
+    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.1</span></div>
     <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
     <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
     <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
@@ -298,6 +300,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — OPERADOR</div>
     </div>
     <div class="meta">
+      <span class="version-badge">v1.1.1</span>
       <span class="header-clock" id="op-header-clock">--:--:--</span>
       <span class="status-badge idle" id="op-status-badge">⚪ Não iniciado</span>
       <span>👤 <strong id="op-user">admin</strong></span>
@@ -529,6 +532,7 @@ input, select, textarea { font-family: inherit; }
     <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
     <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
     <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
+    <span class="footer-version">v1.1.1</span>
   </div>
 </div>
 
@@ -539,6 +543,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — PAINEL PÚBLICO</div>
     </div>
     <div class="meta">
+      <span class="version-badge">v1.1.1</span>
       <span class="header-clock" id="pub-header-clock">--:--:--</span>
       <span class="status-badge idle" id="pub-status-badge">⚪ Não iniciado</span>
       <button class="btn-back" onclick="ativarAudioPublico()" id="btn-audio-public" style="font-size:0.75rem;">🔇 Som</button>
@@ -634,6 +639,9 @@ input, select, textarea { font-family: inherit; }
 <div class="print-area" id="print-area"></div>
 
 <script>
+/* ============ VERSÃO ============ */
+const APP_VERSION = '1.1.1';
+
 /* ============ REDIRECIONAMENTO INTELIGENTE CELULAR ============ */
 (function() {
   const params = new URLSearchParams(window.location.search);
@@ -769,21 +777,41 @@ async function publicarCartelasNuvem(silencioso) {
   } catch(e) { console.error('Erro ao publicar cartelas:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar as cartelas.'); return false; }
 }
 
-/* ============ SINCRONIZAR CADASTROS DO SUPABASE ============ */
+/* ============ SINCRONIZAR CADASTROS (corrigido) ============ */
 async function sincronizarCadastros(silencioso) {
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const lista = await res.json();
-    if (!Array.isArray(lista) || lista.length === 0) { if (!silencioso) showToast('📭 Nuvem vazia', 'Nenhum cadastro encontrado.'); return 0; }
+
+    let jogadoresNuvem = [];
+    try {
+      const rj = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores&select=valor', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
+      const j = await rj.json();
+      if (Array.isArray(j) && j[0] && j[0].valor && Array.isArray(j[0].valor.jogadores)) jogadoresNuvem = j[0].valor.jogadores;
+    } catch(e) {}
+
+    const mapa = {};
+    (Array.isArray(lista) ? lista : []).forEach(reg => {
+      if (reg && reg.cartela_id) mapa[String(reg.cartela_id).toUpperCase()] = { nome: reg.nome, cidade: reg.cidade, telefone: reg.telefone, vendedor: reg.vendedor };
+    });
+    jogadoresNuvem.forEach(j => {
+      if (j && j.id) {
+        const k = String(j.id).toUpperCase();
+        if (!mapa[k]) mapa[k] = { nome: j.name, cidade: j.city, telefone: j.phone, vendedor: j.vendedor };
+      }
+    });
+
+    const chaves = Object.keys(mapa);
+    if (chaves.length === 0) { if (!silencioso) showToast('📭 Nuvem vazia', 'Nenhum cadastro encontrado.'); return 0; }
+
     let atualizados = 0;
-    lista.forEach(function(reg) {
-      const cid = (reg.cartela_id || '').toUpperCase();
-      if (!cid) return;
-      let card = state.cards.find(function(c) { return (c.id || '').toUpperCase() === cid; });
+    chaves.forEach(cid => {
+      const dados = mapa[cid];
+      let card = state.cards.find(c => (c.id || '').toUpperCase() === cid);
       if (!card) {
         const num = parseInt(cid.replace(/^BM[-\s]?/i, ''), 10) || state.nextCardNumber;
-        card = { id: cid, number: num, B: [], I: [], N: [], G: [], O: [], sold: true, player: { name: reg.nome || '', city: reg.cidade || '', phone: reg.telefone || '', vendedor: reg.vendedor || '' } };
+        card = { id: 'BM-' + String(num).padStart(4, '0'), number: num, B: [], I: [], N: [], G: [], O: [], sold: true, player: { name: dados.nome || '', city: dados.cidade || '', phone: dados.telefone || '', vendedor: dados.vendedor || '' } };
         state.cards.push(card);
         if (num >= state.nextCardNumber) state.nextCardNumber = num + 1;
         atualizados++;
@@ -791,14 +819,26 @@ async function sincronizarCadastros(silencioso) {
       }
       if (!card.sold || !card.player || !card.player.name) {
         card.sold = true;
-        card.player = { name: reg.nome || '', city: reg.cidade || '', phone: reg.telefone || '', vendedor: reg.vendedor || '' };
+        card.player = { name: dados.nome || '', city: dados.cidade || '', phone: dados.telefone || '', vendedor: dados.vendedor || '' };
         atualizados++;
       }
     });
-    if (atualizados > 0) { saveState(); renderAll(); await publicarJogadoresNuvem(true); }
-    if (!silencioso) showToast('☁️ Sincronizado', atualizados + ' cadastro(s) importado(s) da nuvem.');
+
+    if (atualizados > 0) { saveState(); renderAll(); }
+    if (!silencioso) showToast('☁️ Sincronizado', atualizados > 0 ? atualizados + ' cadastro(s) importado(s).' : 'Tudo já estava atualizado.');
     return atualizados;
   } catch (err) { console.error('Erro ao sincronizar cadastros:', err); if (!silencioso) showToast('❌ Erro', 'Não foi possível baixar os cadastros.'); return 0; }
+}
+
+/* ============ LIMPAR NUVEM (corrigido) ============ */
+async function limparSupabase() {
+  if (!confirm('Apagar TODOS os dados da nuvem (cadastros, jogadores, estado, cartelas)?')) return;
+  try {
+    const del1 = await fetch(SUPABASE_URL + '/rest/v1/cadastros?id=gt.0', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
+    const del2 = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=in.(estado_atual,jogadores,cartelas)', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
+    if (del1.ok && del2.ok) showToast('🗑️ Nuvem limpa', 'Cadastros, jogadores, estado e cartelas removidos.');
+    else showToast('⚠️ Parcial', 'Status: ' + del1.status + ' / ' + del2.status + '. Verifique RLS.');
+  } catch(e) { console.error(e); showToast('❌ Erro', 'Não foi possível limpar a nuvem.'); }
 }
 
 function renderPreview() {
@@ -866,7 +906,7 @@ function showScreen(s) {
   if (s === 'public') { renderPublic(); }
 }
 function switchTab(t, btn) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); document.getElementById('tab-' + t).classList.add('active');
   if (t === 'cartelas') { renderCardsList(); publicarCartelasNuvem(true); }
   if (t === 'jogadores') { renderPlayersTable(); sincronizarCadastros(true); }
@@ -889,7 +929,9 @@ function renderBalls() {
 function renderWinners() { const el = document.getElementById('op-winners'); if (el) el.innerHTML = state.winners.length ? state.winners.map(w => '<div class="winner-item"><div class="name">' + escapeHtml(w.name || 'Jogador') + '</div><div class="pattern">' + escapeHtml(w.pattern || '') + '</div><div class="ball-tag">' + (w.ball || '') + '</div></div>').join('') : '<p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p>'; }
 function renderNext() { const el = document.getElementById('op-next'); if (el) el.innerHTML = ''; }
 function renderStats() {
-  const total = state.cards.length, sold = state.cards.filter(c => c.sold).length, unsold = total - sold;
+  const total = state.cards.length;
+  const sold = state.cards.filter(c => c.sold && c.player && (c.player.name || '').trim()).length;
+  const unsold = total - sold;
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   set('op-cards-count', total); set('op-sold-count', sold); set('op-unsold-count', unsold);
   set('op-drawn-count', state.drawn.length); set('op-remaining-count', 75 - state.drawn.length);
@@ -973,8 +1015,14 @@ function changeCredentials() { const u = document.getElementById('sec-new-user')
 function exportBackup() { const blob = new Blob([JSON.stringify(state)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup.json'; a.click(); }
 function importBackup(inp) { /* implementação base */ }
 function resetarIdsImportados() { showToast('🔧', 'IDs resetados.'); }
-function clearSavedState() { if (confirm('Apagar dados locais?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
-function limparSupabase() { if (confirm('Apagar nuvem?')) { showToast('🗑️', 'Nuvem limpa.'); } }
+
+function clearSavedState() {
+  if (!confirm('Apagar TODOS os dados locais (estado, login, design, modelos, áudio)?')) return;
+  ['bm_state_v1','bm_credentials','bm_card_design','bm_card_modelos','bm_audio','bm_fila','bm_meus_cadastros'].forEach(function(k){ localStorage.removeItem(k); });
+  sessionStorage.clear();
+  location.reload();
+}
+
 function printCards() { window.print(); }
 function printTestDesign() { window.print(); }
 function exportCardsCSV() { showToast('📄 CSV', 'Exportando...'); }
