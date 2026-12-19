@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0e1a">
-<title>BingoMaster — Operador v1.1.2</title>
+<title>BingoMaster — Operador v1.1.3</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
@@ -217,7 +217,7 @@ input, select, textarea { font-family: inherit; }
 .players-table td { padding: 8px; border-bottom: 1px solid var(--border); }
 .players-table input { width: 100%; padding: 6px 8px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--text); font-size: 0.85rem; }
 .players-table input:focus { outline: none; border-color: var(--accent); background: var(--bg-card); }
-.toast { position: fixed; bottom: 30px; right: 30px; background: var(--bg-panel); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 22px; font-size: 0.95rem; z-index: 9999; transform: translateY(120%); transition: transform 0.4s; max-width: 340px; }
+.toast { position: fixed; bottom: 30px; right: 30px; background: var(--bg-panel); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 22px; font-size: 0.95rem; z-index: 9999; transform: translateY(120%); transition: transform 0.4s; max-width: 360px; }
 .toast.show { transform: translateY(0); }
 .toast .toast-title { font-weight: 800; color: var(--accent); margin-bottom: 4px; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
@@ -275,7 +275,7 @@ input, select, textarea { font-family: inherit; }
 <div id="screen-login">
   <div class="login-box">
     <div class="login-logo">🎱 BINGOMASTER</div>
-    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.2</span></div>
+    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.3</span></div>
     <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
     <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
     <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
@@ -300,7 +300,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — OPERADOR</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.2</span>
+      <span class="version-badge">v1.1.3</span>
       <span class="header-clock" id="op-header-clock">--:--:--</span>
       <span class="status-badge idle" id="op-status-badge">⚪ Não iniciado</span>
       <span>👤 <strong id="op-user">admin</strong></span>
@@ -532,7 +532,7 @@ input, select, textarea { font-family: inherit; }
     <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
     <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
     <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
-    <span class="footer-version">v1.1.2</span>
+    <span class="footer-version">v1.1.3</span>
   </div>
 </div>
 
@@ -543,7 +543,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — PAINEL PÚBLICO</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.2</span>
+      <span class="version-badge">v1.1.3</span>
       <span class="header-clock" id="pub-header-clock">--:--:--</span>
       <span class="status-badge idle" id="pub-status-badge">⚪ Não iniciado</span>
       <button class="btn-back" onclick="ativarAudioPublico()" id="btn-audio-public" style="font-size:0.75rem;">🔇 Som</button>
@@ -640,7 +640,7 @@ input, select, textarea { font-family: inherit; }
 
 <script>
 /* ============ VERSÃO ============ */
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.1.3';
 
 /* ============ REDIRECIONAMENTO INTELIGENTE CELULAR ============ */
 (function() {
@@ -656,7 +656,7 @@ const APP_VERSION = '1.1.2';
   }
   const path = window.location.pathname.toLowerCase();
   const estaNaRaiz = path.endsWith('/') || path.endsWith('/index.html') || path.endsWith('index.html');
-  if (ehCelular() && estaNaRaiz) window.location.replace('./cadastro.html?v=3');
+  if (ehCelular() && estaNaRaiz) window.location.replace('./cadastro.html?v=4');
 })();
 
 const SUPABASE_URL = 'https://oqzauaykcrnzisrbsjsm.supabase.co';
@@ -729,6 +729,79 @@ function updateDesignPreview() { const ids = ['design-event','design-date','desi
 function gerarLinkCodigo(idCartela) { return NETLIFY_DOMAIN + '/ver-cartela.html?id=' + idCartela; }
 function urlQRCode(texto, tamanho) { tamanho = tamanho || 200; return 'https://api.qrserver.com/v1/create-qr-code/?size=' + tamanho + 'x' + tamanho + '&data=' + encodeURIComponent(texto) + '&bgcolor=ffffff&color=000000&margin=1&format=png'; }
 
+/* ============ CREDENCIAIS NA NUVEM (v1.1.3) ============ */
+async function obterCredenciaisNuvem() {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais&select=valor', {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (Array.isArray(rows) && rows[0] && rows[0].valor && rows[0].valor.user && rows[0].valor.pass) {
+      return rows[0].valor;
+    }
+    return null;
+  } catch(e) { return null; }
+}
+
+async function publicarCredenciaisNuvem(silencioso, novaVersao) {
+  try {
+    let atual = await obterCredenciaisNuvem();
+    let authVersion = (atual && atual.authVersion) ? String(atual.authVersion) : '1';
+    if (novaVersao) authVersion = String(Date.now());
+
+    const dados = { user: CREDENTIALS.user, pass: CREDENTIALS.pass, authVersion: authVersion };
+    const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais&select=id', {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    const existentes = await checkRes.json();
+    const existe = Array.isArray(existentes) && existentes.length > 0;
+
+    if (existe) {
+      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais', {
+        method: 'PATCH',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() })
+      });
+    } else {
+      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify([{ chave: 'credenciais', valor: dados, atualizado_em: new Date().toISOString() }])
+      });
+    }
+    if (!silencioso) showToast('🔐 Credenciais sincronizadas', 'Login do celular atualizado.');
+    return true;
+  } catch(e) {
+    console.error('Erro ao publicar credenciais:', e);
+    return false;
+  }
+}
+
+async function invalidarSessaoCelular() {
+  try {
+    const atual = await obterCredenciaisNuvem();
+    const dados = {
+      user: CREDENTIALS.user,
+      pass: CREDENTIALS.pass,
+      authVersion: String(Date.now())
+    };
+    if (atual) {
+      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais', {
+        method: 'PATCH',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() })
+      });
+    } else {
+      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', {
+        method: 'POST',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: JSON.stringify([{ chave: 'credenciais', valor: dados, atualizado_em: new Date().toISOString() }])
+      });
+    }
+  } catch(e) { console.warn('Erro ao invalidar sessão do celular:', e); }
+}
+
 async function publicarEventoNuvem(silencioso) {
   try {
     const dados = { evento: cardDesign.evento || '', data: cardDesign.data || '', horario: cardDesign.horario || '', municipio: cardDesign.municipio || '', paroquia: cardDesign.paroquia || '', valorCartela: cardDesign.valorCartela || '' };
@@ -760,6 +833,7 @@ async function publicarJogadoresNuvem(silencioso) {
     const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
     if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
     else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'jogadores', valor: dados, atualizado_em: new Date().toISOString() }]) });
+    if (!silencioso) showToast('☁️ Jogadores atualizados', jogadores.length + ' jogador(es) publicado(s) na nuvem.');
     return true;
   } catch(e) { console.error('Erro ao publicar jogadores:', e); return false; }
 }
@@ -772,12 +846,12 @@ async function publicarCartelasNuvem(silencioso) {
     const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
     if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.cartelas', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
     else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'cartelas', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    if (!silencioso) { showToast('📡 Cartelas publicadas', cartelas.length + ' cartelas disponíveis para cadastro.'); }
+    if (!silencioso) { showToast('📡 Cartelas atualizadas', cartelas.length + ' cartela(s) publicada(s) na nuvem para cadastro.'); }
     return true;
   } catch(e) { console.error('Erro ao publicar cartelas:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar as cartelas.'); return false; }
 }
 
-/* ============ SINCRONIZAR CADASTROS (v1.1.2) ============ */
+/* ============ SINCRONIZAR CADASTROS (v1.1.3) ============ */
 async function sincronizarCadastros(silencioso) {
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
@@ -805,7 +879,7 @@ async function sincronizarCadastros(silencioso) {
     const chaves = Object.keys(mapa);
     if (chaves.length === 0) {
       renderAll();
-      if (!silencioso) showToast('📭 Nuvem vazia', 'Nenhum cadastro encontrado.');
+      if (!silencioso) showToast('☁️ Nuvem atualizada', '0 cadastro(s) na nuvem — ' + state.cards.length + ' cartela(s) local(is).');
       return 0;
     }
 
@@ -830,7 +904,7 @@ async function sincronizarCadastros(silencioso) {
 
     saveState();
     renderAll();
-    if (!silencioso) showToast('☁️ Sincronizado', atualizados > 0 ? atualizados + ' cadastro(s) importado(s).' : 'Tudo já estava atualizado.');
+    if (!silencioso) showToast('☁️ Nuvem atualizada', chaves.length + ' cartela(s) na nuvem — ' + atualizados + ' atualizada(s) agora.');
     return atualizados;
   } catch (err) {
     console.error('Erro ao sincronizar cadastros:', err);
@@ -839,14 +913,13 @@ async function sincronizarCadastros(silencioso) {
   }
 }
 
-/* ============ LIMPAR NUVEM (v1.1.2 — sem erro 400) ============ */
+/* ============ LIMPAR NUVEM (v1.1.3) ============ */
 async function limparSupabase() {
-  if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem e zerar a rodada atual?\n\nAs cartelas geradas continuarão disponíveis para novos cadastros.')) return;
+  if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem e zerar a rodada atual?\n\nAs cartelas geradas continuarão disponíveis para novos cadastros.\nO login no celular será solicitado novamente no próximo bingo.')) return;
   showToast('🗑️ Limpando...', 'Apagando registros na nuvem...');
   try {
     let apagadosCad = 0;
 
-    // 1) Lista todos os cadastros e apaga cada um usando cartela_id (não usa a coluna id, evitando 400)
     const resList = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', {
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
     });
@@ -865,7 +938,6 @@ async function limparSupabase() {
           if (r.ok) apagadosCad++;
         }
       }
-      // Verifica se sobrou algo e tenta DELETE direto sem filtro como fallback
       const chk = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=cartela_id', {
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
       });
@@ -880,14 +952,12 @@ async function limparSupabase() {
         }
       }
     } else {
-      // Fallback direto se nem o GET funcionar
       await fetch(SUPABASE_URL + '/rest/v1/cadastros', {
         method: 'DELETE',
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' }
       });
     }
 
-    // 2) Apaga jogadores e estado_atual do estado_bingo (um por um para evitar qualquer problema de sintaxe)
     for (const chave of ['jogadores', 'estado_atual']) {
       await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.' + chave, {
         method: 'DELETE',
@@ -895,7 +965,6 @@ async function limparSupabase() {
       });
     }
 
-    // 3) Zera as vendas e sorteio no estado local para refletir a nuvem limpa
     state.cards.forEach(function(c) { c.sold = false; c.player = {}; });
     state.drawn = [];
     state.drawnSet.clear();
@@ -904,11 +973,11 @@ async function limparSupabase() {
     saveState();
     renderAll();
 
-    // 4) Mantém a lista de cartelas publicada para o cadastro continuar aceitando as cartelas existentes
     if (state.cards.length > 0) await publicarCartelasNuvem(true);
     await publicarEstadoNuvem(true);
+    await invalidarSessaoCelular();
 
-    showToast('🗑️ Nuvem limpa!', apagadosCad + ' cadastro(s) removido(s). Cartelas prontas para novos cadastros.');
+    showToast('🗑️ Nuvem limpa!', apagadosCad + ' cadastro(s) removido(s). ' + state.cards.length + ' cartela(s) pronta(s) para novos cadastros.');
   } catch(e) {
     console.error('Erro ao limpar nuvem:', e);
     showToast('❌ Erro', 'Não foi possível limpar a nuvem.');
@@ -968,7 +1037,7 @@ function aplicarModelo(i) { const m = carregarModelos(); if (!m[i]) return; card
 function deletarModelo(i) { const m = carregarModelos(); if (!m[i]) return; if (!confirm('Apagar?')) return; m.splice(i, 1); salvarModelos(m); renderModelos(); showToast('🗑️ Removido', ''); }
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function showToast(title, msg) { const t = document.getElementById('toast'); document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3500); }
+function showToast(title, msg) { const t = document.getElementById('toast'); document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4000); }
 function doLogin() { const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value; const err = document.getElementById('login-error'); if (u === CREDENTIALS.user && p === CREDENTIALS.pass) { state.user = u; document.getElementById('op-user').textContent = u; showScreen('entry'); err.textContent = ''; } else { err.textContent = '❌ Usuário ou senha inválidos.'; } }
 function logout() { state.user = null; document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; showScreen('login'); }
 function showScreen(s) {
@@ -1073,7 +1142,7 @@ function doGenerateCards() {
   }
   saveState(); closeGenModal(); renderAll();
   publicarCartelasNuvem(true);
-  showToast('✅ Cartelas geradas', q + ' cartelas criadas e publicadas para cadastro.');
+  showToast('✅ Cartelas geradas', q + ' cartela(s) criada(s) e publicada(s) para cadastro.');
 }
 function startBingo() { state.roundStatus = 'running'; saveState(); publicarEstadoNuvem(true); renderAll(); }
 function endBingo() { state.roundStatus = 'ended'; saveState(); publicarEstadoNuvem(true); renderAll(); }
@@ -1081,17 +1150,43 @@ function toggleBall(col, num) { const key = col + num; if (state.drawnSet.has(ke
 function undoLastBall() { if (state.drawn.length) { const b = state.drawn.pop(); state.drawnSet.delete(b.letter + b.number); saveState(); publicarEstadoNuvem(true); renderAll(); } }
 function announceWinner() { showToast('📢 Ganhador', 'Função de anúncio ativa.'); }
 function togglePattern(p, v) { state.patterns[p] = v; saveState(); }
-function resetRound() { if (!confirm('Reiniciar?')) return; state.drawn = []; state.drawnSet.clear(); state.winners = []; state.roundStatus = 'idle'; saveState(); publicarEstadoNuvem(true); renderAll(); }
+
+async function resetRound() {
+  if (!confirm('Reiniciar rodada do zero? O login no celular será solicitado novamente no próximo cadastro.')) return;
+  state.drawn = []; state.drawnSet.clear(); state.winners = []; state.roundStatus = 'idle';
+  saveState(); publicarEstadoNuvem(true); renderAll();
+  await invalidarSessaoCelular();
+  showToast('🔄 Rodada reiniciada', 'O celular pedirá login novamente para o próximo bingo.');
+}
 function endRound() { state.roundStatus = 'ended'; saveState(); publicarEstadoNuvem(true); renderAll(); }
 function verCadastrosNuvem() { sincronizarCadastros(false); }
-function copiarLinkCadastro() { const url = CADASTRO_DOMAIN + '?v=3'; navigator.clipboard.writeText(url).then(() => showToast('🔗 Copiado', url)).catch(() => prompt('Copie o link:', url)); }
-function changeCredentials() { const u = document.getElementById('sec-new-user').value.trim(), p = document.getElementById('sec-new-pass').value, cp = document.getElementById('sec-current-pass').value; if (cp !== CREDENTIALS.pass) return showToast('❌', 'Senha atual incorreta.'); if (u) CREDENTIALS.user = u; if (p) CREDENTIALS.pass = p; saveCredentials(CREDENTIALS); showToast('✅', 'Credenciais salvas.'); }
+function copiarLinkCadastro() { const url = CADASTRO_DOMAIN + '?v=4'; navigator.clipboard.writeText(url).then(() => showToast('🔗 Copiado', url)).catch(() => prompt('Copie o link:', url)); }
+
+async function changeCredentials() {
+  const u = document.getElementById('sec-new-user').value.trim();
+  const p = document.getElementById('sec-new-pass').value;
+  const cp = document.getElementById('sec-current-pass').value;
+  if (cp !== CREDENTIALS.pass) return showToast('❌', 'Senha atual incorreta.');
+  if (!u && !p) return showToast('⚠️', 'Informe novo usuário ou nova senha.');
+  if (p && p.length < 4) return showToast('⚠️', 'Nova senha deve ter no mínimo 4 caracteres.');
+  if (u) CREDENTIALS.user = u;
+  if (p) CREDENTIALS.pass = p;
+  saveCredentials(CREDENTIALS);
+  document.getElementById('sec-current-user').value = CREDENTIALS.user;
+  document.getElementById('sec-new-user').value = '';
+  document.getElementById('sec-current-pass').value = '';
+  document.getElementById('sec-new-pass').value = '';
+  await publicarCredenciaisNuvem(false, true);
+  showToast('✅ Credenciais salvas', 'Login do celular atualizado e sessão reiniciada.');
+}
+
 function exportBackup() { const blob = new Blob([JSON.stringify(state)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup.json'; a.click(); }
 function importBackup(inp) { /* implementação base */ }
 function resetarIdsImportados() { showToast('🔧', 'IDs resetados.'); }
 
-function clearSavedState() {
-  if (!confirm('Apagar TODOS os dados locais (estado, login, design, modelos, áudio)?')) return;
+async function clearSavedState() {
+  if (!confirm('Apagar TODOS os dados locais (estado, login, design, modelos, áudio)?\nO celular também precisará de novo login.')) return;
+  await invalidarSessaoCelular();
   ['bm_state_v1','bm_credentials','bm_card_design','bm_card_modelos','bm_audio','bm_fila','bm_meus_cadastros'].forEach(function(k){ localStorage.removeItem(k); });
   sessionStorage.clear();
   location.reload();
@@ -1105,7 +1200,11 @@ function ativarAudioPublico() { enableAudio(); showToast('🔊', 'Áudio ativado
 function closeModal() { document.getElementById('card-modal').classList.remove('show'); }
 function openCardModal(id) { const c = state.cards.find(x => x.id === id); if (!c) return; document.getElementById('modal-card-title').textContent = c.id; document.getElementById('card-modal').classList.add('show'); }
 
+/* ============ INICIALIZAÇÃO ============ */
 loadDesign(); loadAudioSettings(); loadState(); aplicarDesignNaUI(); renderAll();
+document.getElementById('sec-current-user').value = CREDENTIALS.user;
+/* Garante que as credenciais atuais estejam publicadas na nuvem sem invalidar sessão */
+publicarCredenciaisNuvem(true, false);
 setInterval(function() { sincronizarCadastros(true); }, 15000);
 </script>
 </body>

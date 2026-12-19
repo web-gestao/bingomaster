@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BingoMaster">
 <title>Cadastro — BingoMaster</title>
-<link rel="manifest" href='data:application/json,{"name":"BingoMaster Cadastro","short_name":"BingoMaster","start_url":"./cadastro.html?v=3","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0a0e1a","theme_color":"#0a0e1a","lang":"pt-BR","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%2796%27 fill=%27%230a0e1a%27/%3E%3Ctext x=%27256%27 y=%27380%27 font-size=%27320%27 text-anchor=%27middle%27%3E%F0%9F%8E%B1%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+<link rel="manifest" href='data:application/json,{"name":"BingoMaster Cadastro","short_name":"BingoMaster","start_url":"./cadastro.html?v=4","scope":"./","display":"standalone","orientation":"portrait","background_color":"#0a0e1a","theme_color":"#0a0e1a","lang":"pt-BR","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%2796%27 fill=%27%230a0e1a%27/%3E%3Ctext x=%27256%27 y=%27380%27 font-size=%27320%27 text-anchor=%27middle%27%3E%F0%9F%8E%B1%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -24,10 +24,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 #offline-badge.show { display: block; }
 .queue-info { display: none; text-align: center; padding: 10px; background: rgba(251,191,36,0.15); color: #fbbf24; border-radius: 8px; font-size: 0.8rem; font-weight: 700; margin-bottom: 16px; border: 1px solid #fbbf24; }
 .queue-info.show { display: block; }
-.header { text-align: center; margin-bottom: 24px; padding-top: 10px; }
+.header { text-align: center; margin-bottom: 24px; padding-top: 10px; position: relative; }
 .header .logo { font-size: 2.2rem; font-weight: 900; letter-spacing: 3px; background: linear-gradient(135deg, #fbbf24, #4a9eff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; }
 .header .sub { font-size: 0.9rem; color: #8892b0; }
+.header .ver { font-size: 0.7rem; color: #8892b0; font-weight: 700; letter-spacing: 1px; }
 .card { background: #131a2b; border: 1px solid #2a3556; border-radius: 20px; padding: 24px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); max-width: 500px; margin: 0 auto; }
+.login-card { display: none; }
 .form-group { margin-bottom: 18px; }
 .form-group label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #8892b0; margin-bottom: 8px; font-weight: 700; }
 .form-group input, .form-group textarea { width: 100%; padding: 14px 16px; background: #1c2540; border: 1.5px solid #2a3556; border-radius: 12px; color: #e8ecf5; font-size: 16px; transition: all 0.2s; }
@@ -44,6 +46,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 .btn:active { transform: scale(0.97); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-secondary { background: #1c2540; border: 1.5px solid #2a3556; color: #e8ecf5; margin-top: 10px; }
+.btn-login { background: linear-gradient(135deg, #4a9eff, #6d4aff); }
+.logout-link { display: block; text-align: center; margin-top: 14px; background: transparent; border: none; color: #8892b0; font-size: 0.8rem; text-decoration: underline; cursor: pointer; width: 100%; }
 .status { text-align: center; padding: 14px; border-radius: 12px; font-size: 0.9rem; margin-top: 16px; display: none; line-height: 1.4; }
 .status.success { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid #22c55e; display: block; }
 .status.error { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid #ef4444; display: block; }
@@ -67,9 +71,25 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 <div class="header">
   <div class="logo">🎱 BINGOMASTER</div>
   <div class="sub">Cadastro de Jogador</div>
+  <div class="ver">v1.1.3</div>
 </div>
 
-<div class="card" id="form-card">
+<!-- TELA DE LOGIN DO VENDEDOR/OPERADOR -->
+<div class="card login-card" id="login-card">
+  <div class="form-group">
+    <label class="required" for="login-user-mob">Usuário</label>
+    <input type="text" id="login-user-mob" placeholder="Digite seu usuário" autocomplete="username">
+  </div>
+  <div class="form-group">
+    <label class="required" for="login-pass-mob">Senha</label>
+    <input type="password" id="login-pass-mob" placeholder="Digite sua senha" autocomplete="current-password">
+  </div>
+  <button class="btn btn-login" id="btn-login-mob" onclick="fazerLoginCadastro()">🔐 ENTRAR PARA CADASTRAR</button>
+  <div class="status" id="login-status"></div>
+</div>
+
+<!-- FORMULÁRIO DE CADASTRO -->
+<div class="card" id="form-card" style="display:none;">
   <div class="form-group">
     <label class="required" for="cartela">Número da cartela</label>
     <input type="text" id="cartela" placeholder="Ex: 10 ou BM-0010" inputmode="numeric" oninput="verificarCartela()" onblur="verificarCartela()">
@@ -97,6 +117,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
   </div>
   <button class="btn" id="btn-enviar" onclick="enviarCadastro()">✅ ENVIAR CADASTRO</button>
   <div class="status" id="status"></div>
+  <button class="logout-link" onclick="logoutCadastro()">🚪 Sair desta sessão</button>
 </div>
 
 <div class="success-screen" id="success-screen">
@@ -104,6 +125,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
   <div class="success-title">Cadastro realizado!</div>
   <div class="success-msg" id="success-msg">Seus dados foram enviados com sucesso.</div>
   <button class="btn btn-secondary" onclick="novoCadastro()">➕ Cadastrar outra pessoa</button>
+  <button class="logout-link" onclick="logoutCadastro()">🚪 Sair desta sessão</button>
 </div>
 
 <div class="footer-info">🔒 Seus dados são enviados de forma segura.</div>
@@ -115,6 +137,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 </div>
 
 <script>
+const APP_VERSION = '1.1.3';
 const SUPABASE_URL = 'https://oqzauaykcrnzisrbsjsm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xemF1YXlrY3JuemlzcmJzanNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMTkxMzUsImV4cCI6MjEwNTU5NTEzNX0.KbXCq6Cudl92z7neB34k5-L_nTmT3IXn6dcX1Sp88qE';
 const API_CADASTROS = SUPABASE_URL + '/rest/v1/cadastros';
@@ -125,7 +148,128 @@ let cartelaStatus = 'idle';
 let verificarCartelaTimeout = null;
 let ultimaCartelaVerificada = '';
 let cartelasDisponiveis = null;
+let credenciaisCache = null;
 
+/* ============ AUTENTICAÇÃO DO CELULAR (v1.1.3) ============ */
+async function obterCredenciaisAtuais(forcar) {
+  if (credenciaisCache && !forcar) return credenciaisCache;
+  try {
+    const res = await fetch(API_ESTADO + '?chave=eq.credenciais&select=valor', {
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+    });
+    if (res.ok) {
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows[0] && rows[0].valor && rows[0].valor.user && rows[0].valor.pass) {
+        credenciaisCache = {
+          user: rows[0].valor.user,
+          pass: rows[0].valor.pass,
+          authVersion: String(rows[0].valor.authVersion || '1')
+        };
+        return credenciaisCache;
+      }
+    }
+  } catch(e) {}
+  credenciaisCache = { user: 'admin', pass: 'admin123', authVersion: '1' };
+  return credenciaisCache;
+}
+
+function getSessaoCadastro() {
+  try {
+    const raw = sessionStorage.getItem('bm_cadastro_auth');
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function salvarSessaoCadastro(creds) {
+  try {
+    sessionStorage.setItem('bm_cadastro_auth', JSON.stringify({
+      user: creds.user,
+      authVersion: String(creds.authVersion || '1')
+    }));
+  } catch(e) {}
+}
+
+function limparSessaoCadastro() {
+  try { sessionStorage.removeItem('bm_cadastro_auth'); } catch(e) {}
+}
+
+function mostrarTelaLogin(msg) {
+  document.getElementById('login-card').style.display = 'block';
+  document.getElementById('form-card').style.display = 'none';
+  document.getElementById('success-screen').classList.remove('show');
+  const st = document.getElementById('login-status');
+  if (msg) { st.className = 'status warning'; st.textContent = msg; }
+  else { st.className = 'status'; st.textContent = ''; }
+}
+
+function mostrarTelaCadastro() {
+  document.getElementById('login-card').style.display = 'none';
+  document.getElementById('form-card').style.display = 'block';
+  document.getElementById('success-screen').classList.remove('show');
+}
+
+async function initCadastroAuth() {
+  if (!navigator.onLine) {
+    const sess = getSessaoCadastro();
+    if (sess) { mostrarTelaCadastro(); return; }
+    mostrarTelaLogin('📴 Sem internet para validar login. Conecte-se para entrar.');
+    return;
+  }
+  const creds = await obterCredenciaisAtuais(true);
+  const sess = getSessaoCadastro();
+  if (sess && sess.user === creds.user && String(sess.authVersion) === String(creds.authVersion)) {
+    mostrarTelaCadastro();
+  } else {
+    limparSessaoCadastro();
+    mostrarTelaLogin(sess ? '🔒 Novo bingo ou sessão encerrada. Faça login novamente.' : '');
+  }
+}
+
+async function validarSessaoAntesDeCadastrar() {
+  if (!navigator.onLine) return true;
+  const creds = await obterCredenciaisAtuais(true);
+  const sess = getSessaoCadastro();
+  if (!sess || sess.user !== creds.user || String(sess.authVersion) !== String(creds.authVersion)) {
+    limparSessaoCadastro();
+    mostrarTelaLogin('🔒 Sessão expirada pelo operador. Faça login novamente.');
+    return false;
+  }
+  return true;
+}
+
+async function fazerLoginCadastro() {
+  const u = document.getElementById('login-user-mob').value.trim();
+  const p = document.getElementById('login-pass-mob').value;
+  const st = document.getElementById('login-status');
+  if (!u || !p) {
+    st.className = 'status error';
+    st.textContent = '⚠️ Informe usuário e senha.';
+    return;
+  }
+  st.className = 'status loading';
+  st.textContent = '⏳ Validando acesso...';
+  const creds = await obterCredenciaisAtuais(true);
+  if (u === creds.user && p === creds.pass) {
+    salvarSessaoCadastro(creds);
+    document.getElementById('login-pass-mob').value = '';
+    st.className = 'status';
+    st.textContent = '';
+    mostrarTelaCadastro();
+  } else {
+    st.className = 'status error';
+    st.textContent = '❌ Usuário ou senha inválidos.';
+  }
+}
+
+function logoutCadastro() {
+  limparSessaoCadastro();
+  document.getElementById('login-user-mob').value = '';
+  document.getElementById('login-pass-mob').value = '';
+  mostrarTelaLogin('');
+}
+
+/* ============ CARTELA E CADASTRO ============ */
 function normalizarCartela(valor) {
   const v = (valor || '').trim().toUpperCase();
   if (!v) return null;
@@ -230,6 +374,8 @@ async function consultarCartela(cartelaId) {
 }
 
 async function enviarCadastro() {
+  if (!(await validarSessaoAntesDeCadastrar())) return;
+
   const cartelaRaw = document.getElementById('cartela').value.trim();
   const cartelaId = cartelaRaw ? normalizarCartela(cartelaRaw) : null;
   if (!cartelaRaw) return mostrarStatus('error', '⚠️ Por favor, informe o número da cartela.');
@@ -364,6 +510,19 @@ atualizarAvisoFila();
 if (navigator.onLine) processarFila();
 setInterval(function() { if (navigator.onLine) processarFila(); }, 30000);
 
+/* Verifica se o operador resetou o bingo ou trocou a senha enquanto a aba está aberta */
+setInterval(async function() {
+  if (!navigator.onLine) return;
+  if (document.getElementById('form-card').style.display === 'none' && document.getElementById('login-card').style.display === 'none') return;
+  const sess = getSessaoCadastro();
+  if (!sess) return;
+  const creds = await obterCredenciaisAtuais(true);
+  if (sess.user !== creds.user || String(sess.authVersion) !== String(creds.authVersion)) {
+    limparSessaoCadastro();
+    mostrarTelaLogin('🔒 Sessão encerrada pelo operador. Faça login novamente para o novo bingo.');
+  }
+}, 10000);
+
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault(); deferredPrompt = e;
@@ -378,6 +537,9 @@ async function instalarPWA() {
   deferredPrompt = null;
 }
 function fecharBannerPWA() { document.getElementById('pwa-banner').classList.remove('show'); localStorage.setItem('bm_pwa_dispensado', String(Date.now())); }
+
+/* Inicializa verificação de login */
+initCadastroAuth();
 </script>
 </body>
 </html>
