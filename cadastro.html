@@ -128,12 +128,14 @@ body {
 <script>
 const SUPABASE_URL = 'https://oqzauaykcrnzisrbsjsm.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xemF1YXlrY3JuemlzcmJzanNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMTkxMzUsImV4cCI6MjEwNTU5NTEzNX0.KbXCq6Cudl92z7neB34k5-L_nTmT3IXn6dcX1Sp88qE';
-const API_URL = `${SUPABASE_URL}/rest/v1/cadastros`;
+const API_CADASTROS = `${SUPABASE_URL}/rest/v1/cadastros`;
+const API_ESTADO = `${SUPABASE_URL}/rest/v1/estado_bingo`;
 const HEADERS = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
 
 let cartelaStatus = 'idle';
 let verificarCartelaTimeout = null;
 let ultimaCartelaVerificada = '';
+let cartelasDisponiveis = null;
 
 function normalizarCartela(valor) {
   const v = (valor || '').trim().toUpperCase();
@@ -167,22 +169,59 @@ function verificarCartela() {
   verificarCartelaTimeout = setTimeout(() => { consultarCartela(normalizado); }, 600);
 }
 
+async function carregarCartelasOperador() {
+  if (cartelasDisponiveis !== null) return cartelasDisponiveis;
+  try {
+    const res = await fetch(`${API_ESTADO}?chave=eq.cartelas&select=valor`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const dados = await res.json();
+    if (Array.isArray(dados) && dados.length > 0 && dados[0].valor && Array.isArray(dados[0].valor.cartelas)) {
+      cartelasDisponiveis = dados[0].valor.cartelas;
+    } else { cartelasDisponiveis = []; }
+    return cartelasDisponiveis;
+  } catch (err) {
+    console.warn('Erro ao carregar cartelas do operador:', err);
+    return null;
+  }
+}
+
 async function consultarCartela(cartelaId) {
   ultimaCartelaVerificada = cartelaId;
   if (!navigator.onLine) { cartelaStatus = 'idle'; setCartelaHint('', '📴 Sem internet para verificar'); return; }
   try {
-    const res = await fetch(`${API_URL}?cartela_id=eq.${encodeURIComponent(cartelaId)}&select=id,nome,telefone`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const dados = await res.json();
-    if (cartelaStatus !== 'checking') return;
-    if (Array.isArray(dados) && dados.length > 0) {
-      cartelaStatus = 'unavailable';
-      const quem = dados[0].nome ? ` (já cadastrada por ${dados[0].nome})` : '';
-      setCartelaHint('unavailable', `❌ Cartela ${cartelaId} indisponível${quem}`);
-    } else {
-      cartelaStatus = 'available';
-      setCartelaHint('available', `✅ Cartela ${cartelaId} disponível!`);
+    const lista = await carregarCartelasOperador();
+    if (lista !== null) {
+      if (lista.length === 0) {
+        cartelaStatus = 'unavailable';
+        setCartelaHint('unavailable', '⚠️ Nenhuma cartela disponível. Aguarde o operador gerar as cartelas.');
+        return;
+      }
+      const existeNaLista = lista.some(c => (c.id || c.cartela_id || '').toUpperCase() === cartelaId.toUpperCase());
+      if (!existeNaLista) {
+        cartelaStatus = 'unavailable';
+        setCartelaHint('unavailable', `❌ Cartela ${cartelaId} não existe / não foi gerada.`);
+        return;
+      }
     }
+    const [resCad, resJog] = await Promise.all([
+      fetch(`${API_CADASTROS}?cartela_id=eq.${encodeURIComponent(cartelaId)}&select=id,nome,telefone`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }),
+      fetch(`${API_ESTADO}?chave=eq.jogadores&select=valor`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } })
+    ]);
+    let jaCadastrada = false, quem = '';
+    if (resCad.ok) {
+      const dados = await resCad.json();
+      if (Array.isArray(dados) && dados.length > 0) { jaCadastrada = true; quem = dados[0].nome ? ` (já cadastrada por ${dados[0].nome})` : ''; }
+    }
+    if (!jaCadastrada && resJog.ok) {
+      const jog = await resJog.json();
+      if (Array.isArray(jog) && jog.length > 0 && jog[0].valor && Array.isArray(jog[0].valor.jogadores)) {
+        const encontrado = jog[0].valor.jogadores.find(j => (j.id || '').toUpperCase() === cartelaId.toUpperCase());
+        if (encontrado) { jaCadastrada = true; quem = encontrado.name ? ` (já cadastrada por ${encontrado.name})` : ''; }
+      }
+    }
+    if (cartelaStatus !== 'checking') return;
+    if (jaCadastrada) { cartelaStatus = 'unavailable'; setCartelaHint('unavailable', `❌ Cartela ${cartelaId} indisponível${quem}`); }
+    else { cartelaStatus = 'available'; setCartelaHint('available', `✅ Cartela ${cartelaId} disponível!`); }
   } catch (err) {
     console.warn('Erro ao verificar cartela:', err);
     cartelaStatus = 'idle';
@@ -193,13 +232,10 @@ async function consultarCartela(cartelaId) {
 async function enviarCadastro() {
   const cartelaRaw = document.getElementById('cartela').value.trim();
   const cartelaId = cartelaRaw ? normalizarCartela(cartelaRaw) : null;
-
-  // Validações — Número da cartela, Nome e Telefone são OBRIGATÓRIOS
   if (!cartelaRaw) return mostrarStatus('error', '⚠️ Por favor, informe o número da cartela.');
   if (!cartelaId) return mostrarStatus('error', '⚠️ O número da cartela é inválido. Use de 1 a 9999.');
   if (cartelaStatus === 'checking') return mostrarStatus('error', '⏳ Aguarde a verificação da cartela.');
-  if (cartelaStatus === 'unavailable') return mostrarStatus('error', `❌ Esta cartela já está cadastrada. Escolha outra.`);
-
+  if (cartelaStatus === 'unavailable') return mostrarStatus('error', `❌ Esta cartela não está disponível. Escolha outra.`);
   const dados = {
     nome: document.getElementById('nome').value.trim(),
     cidade: document.getElementById('cidade').value.trim(),
@@ -208,31 +244,20 @@ async function enviarCadastro() {
     cartela_id: cartelaId,
     observacao: document.getElementById('observacao').value.trim() || null
   };
-
   if (!dados.nome) return mostrarStatus('error', '⚠️ Por favor, informe seu nome.');
   if (!dados.telefone) return mostrarStatus('error', '⚠️ Por favor, informe seu telefone.');
-
-  const btn = document.getElementById('btn-enviar');
-  btn.disabled = true;
-
-  if (!navigator.onLine) {
-    salvarNaFila(dados);
-    mostrarSucesso(dados.nome, '(será enviado quando voltar a conexão)');
-    return;
-  }
-
+  const btn = document.getElementById('btn-enviar'); btn.disabled = true;
+  if (!navigator.onLine) { salvarNaFila(dados); mostrarSucesso(dados.nome, '(será enviado quando voltar a conexão)'); return; }
   mostrarStatus('loading', '⏳ Enviando cadastro...');
   const resultado = await enviarParaServidor(dados);
-
   if (resultado.ok) {
-    mostrarSucesso(dados.nome);
-    salvarLocal(dados);
+    await publicarJogadorNoEstado(dados);
+    mostrarSucesso(dados.nome); salvarLocal(dados);
   } else if (resultado.status === 409) {
     cartelaStatus = 'unavailable';
     setCartelaHint('unavailable', `❌ Cartela ${cartelaId} já foi cadastrada`);
     mostrarStatus('error', `❌ Essa cartela acabou de ser ocupada. Escolha outra.`);
-    btn.disabled = false;
-    setTimeout(() => verificarCartela(), 500);
+    btn.disabled = false; setTimeout(() => verificarCartela(), 500);
   } else {
     salvarNaFila(dados);
     mostrarStatus('warning', '📴 Sem conexão. Cadastro salvo e será enviado automaticamente.');
@@ -243,21 +268,36 @@ async function enviarCadastro() {
 async function enviarParaServidor(dados) {
   try {
     if (dados.cartela_id) {
-      const check = await fetch(`${API_URL}?cartela_id=eq.${encodeURIComponent(dados.cartela_id)}&select=id`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
-      if (check.ok) {
-        const existentes = await check.json();
-        if (Array.isArray(existentes) && existentes.length > 0) return { ok: false, status: 409 };
-      }
+      const check = await fetch(`${API_CADASTROS}?cartela_id=eq.${encodeURIComponent(dados.cartela_id)}&select=id`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
+      if (check.ok) { const existentes = await check.json(); if (Array.isArray(existentes) && existentes.length > 0) return { ok: false, status: 409 }; }
     }
-    const res = await fetch(API_URL, { method: 'POST', headers: HEADERS, body: JSON.stringify(dados) });
+    const res = await fetch(API_CADASTROS, { method: 'POST', headers: HEADERS, body: JSON.stringify(dados) });
     if (res.status === 409 || res.status === 400) {
       const txt = await res.text();
       if (txt.includes('duplicate') || txt.includes('unique') || txt.includes('already exists')) return { ok: false, status: 409 };
     }
     return { ok: res.ok, status: res.status };
-  } catch (err) {
-    return { ok: false, status: 0 };
-  }
+  } catch (err) { return { ok: false, status: 0 }; }
+}
+
+async function publicarJogadorNoEstado(dados) {
+  try {
+    const res = await fetch(`${API_ESTADO}?chave=eq.jogadores&select=valor`, { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } });
+    const rows = await res.json();
+    let jogadores = [];
+    if (Array.isArray(rows) && rows.length > 0 && rows[0].valor && Array.isArray(rows[0].valor.jogadores)) {
+      jogadores = rows[0].valor.jogadores;
+    }
+    if (!jogadores.some(j => (j.id || '').toUpperCase() === dados.cartela_id.toUpperCase())) {
+      jogadores.push({ id: dados.cartela_id, name: dados.nome, city: dados.cidade, phone: dados.telefone, vendedor: dados.vendedor });
+    }
+    const payload = { valor: { jogadores }, atualizado_em: new Date().toISOString() };
+    if (Array.isArray(rows) && rows.length > 0) {
+      await fetch(`${API_ESTADO}?chave=eq.jogadores`, { method: 'PATCH', headers: HEADERS, body: JSON.stringify(payload) });
+    } else {
+      await fetch(API_ESTADO, { method: 'POST', headers: HEADERS, body: JSON.stringify([{ chave: 'jogadores', ...payload }]) });
+    }
+  } catch (err) { console.warn('Erro ao publicar jogador no estado:', err); }
 }
 
 function mostrarSucesso(nome, extra = '') {
@@ -265,13 +305,7 @@ function mostrarSucesso(nome, extra = '') {
   document.getElementById('success-screen').classList.add('show');
   document.getElementById('success-msg').innerHTML = `Obrigado, <strong>${escapeHtml(nome)}</strong>!<br>Seus dados foram registrados ${extra}.<br><br>Aguarde as instruções do operador. 🎱`;
 }
-
-function mostrarStatus(tipo, msg) {
-  const el = document.getElementById('status');
-  el.className = 'status ' + tipo;
-  el.textContent = msg;
-}
-
+function mostrarStatus(tipo, msg) { const el = document.getElementById('status'); el.className = 'status ' + tipo; el.textContent = msg; }
 function novoCadastro() {
   document.getElementById('form-card').style.display = 'block';
   document.getElementById('success-screen').classList.remove('show');
@@ -280,75 +314,36 @@ function novoCadastro() {
   document.getElementById('cartela-hint').textContent = '';
   document.getElementById('cartela-hint').className = 'input-hint';
   document.getElementById('cartela').className = '';
-  cartelaStatus = 'idle';
-  ultimaCartelaVerificada = '';
+  cartelaStatus = 'idle'; ultimaCartelaVerificada = '';
   document.getElementById('btn-enviar').disabled = false;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
 function salvarNaFila(dados) {
-  try {
-    const fila = JSON.parse(localStorage.getItem('bm_fila') || '[]');
-    fila.push({ ...dados, tentativa: 0, criado: Date.now() });
-    localStorage.setItem('bm_fila', JSON.stringify(fila));
-    atualizarAvisoFila();
-  } catch(e) {}
+  try { const fila = JSON.parse(localStorage.getItem('bm_fila') || '[]'); fila.push({ ...dados, tentativa: 0, criado: Date.now() }); localStorage.setItem('bm_fila', JSON.stringify(fila)); atualizarAvisoFila(); } catch(e) {}
 }
-
 function salvarLocal(dados) {
-  try {
-    const meus = JSON.parse(localStorage.getItem('bm_meus_cadastros') || '[]');
-    meus.push({ ...dados, quando: new Date().toISOString() });
-    localStorage.setItem('bm_meus_cadastros', JSON.stringify(meus));
-  } catch(e) {}
+  try { const meus = JSON.parse(localStorage.getItem('bm_meus_cadastros') || '[]'); meus.push({ ...dados, quando: new Date().toISOString() }); localStorage.setItem('bm_meus_cadastros', JSON.stringify(meus)); } catch(e) {}
 }
-
 async function processarFila() {
-  const fila = JSON.parse(localStorage.getItem('bm_fila') || '[]');
-  if (fila.length === 0) return;
+  const fila = JSON.parse(localStorage.getItem('bm_fila') || '[]'); if (fila.length === 0) return;
   const restantes = [];
   for (const item of fila) {
     const { tentativa, criado, ...dados } = item;
     const resultado = await enviarParaServidor(dados);
-    if (resultado.ok || resultado.status === 409) continue;
+    if (resultado.ok) { await publicarJogadorNoEstado(dados); continue; }
+    if (resultado.status === 409) continue;
     restantes.push({ ...item, tentativa: tentativa + 1 });
   }
-  localStorage.setItem('bm_fila', JSON.stringify(restantes));
-  atualizarAvisoFila();
+  localStorage.setItem('bm_fila', JSON.stringify(restantes)); atualizarAvisoFila();
 }
-
 function atualizarAvisoFila() {
-  const fila = JSON.parse(localStorage.getItem('bm_fila') || '[]');
-  const el = document.getElementById('queue-info');
-  if (fila.length > 0) { el.classList.add('show'); el.textContent = `⏳ ${fila.length} cadastro(s) na fila aguardando conexão`; }
-  else el.classList.remove('show');
+  const fila = JSON.parse(localStorage.getItem('bm_fila') || '[]'); const el = document.getElementById('queue-info');
+  if (fila.length > 0) { el.classList.add('show'); el.textContent = `⏳ ${fila.length} cadastro(s) na fila aguardando conexão`; } else el.classList.remove('show');
 }
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
-}
-
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault(); deferredPrompt = e;
-  const dispensado = localStorage.getItem('bm_pwa_dispensado');
-  if (!dispensado || Date.now() - parseInt(dispensado) > 7 * 24 * 60 * 60 * 1000) document.getElementById('pwa-banner').classList.add('show');
-});
-async function instalarPWA() {
-  if (!deferredPrompt) { alert('Para instalar:\n\n📱 Android (Chrome): Menu ⋮ → "Adicionar à tela inicial"\n\n🍎 iPhone (Safari): Compartilhar → "Adicionar à Tela de Início"'); return; }
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === 'accepted') document.getElementById('pwa-banner').classList.remove('show');
-  deferredPrompt = null;
-}
-function fecharBannerPWA() { document.getElementById('pwa-banner').classList.remove('show'); localStorage.setItem('bm_pwa_dispensado', String(Date.now())); }
-
 window.addEventListener('online', () => { document.getElementById('offline-badge').classList.remove('show'); processarFila(); });
 window.addEventListener('offline', () => { document.getElementById('offline-badge').classList.add('show'); });
 if (!navigator.onLine) document.getElementById('offline-badge').classList.add('show');
-
 atualizarAvisoFila();
 if (navigator.onLine) processarFila();
 setInterval(() => { if (navigator.onLine) processarFila(); }, 30000);
