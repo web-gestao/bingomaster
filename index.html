@@ -307,7 +307,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
 <div id="screen-login">
   <div class="login-box">
     <div class="login-logo">🎱 BINGOMASTER</div>
-    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.9</span></div>
+    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.2.3</span></div>
     <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
     <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
     <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
@@ -332,7 +332,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
       <div class="brand">🎱 BINGOMASTER — OPERADOR</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.9</span>
+      <span class="version-badge">v1.2.3</span>
       <span class="header-clock" id="op-header-clock">--:--:--</span>
       <span class="status-badge idle" id="op-status-badge">⚪ Não iniciado</span>
       <span>👤 <strong id="op-user">admin</strong></span>
@@ -507,7 +507,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
       <div class="op-col">
         <div class="col-title">⚙️ Padrões de Vitória</div>
         <div class="control-row">
-          <label class="pattern-toggle"><input type="checkbox" checked onchange="togglePattern('quina', this.checked)"> Quina</label>
+          <label class="pattern-toggle"><input type="checkbox" checked onchange="togglePattern('quina', this.checked)"> Quina (linha completa)</label>
           <label class="pattern-toggle"><input type="checkbox" checked onchange="togglePattern('cheia', this.checked)"> Cartela Cheia</label>
           <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('linha', this.checked)"> Linha Cheia</label>
           <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('coluna', this.checked)"> Coluna Cheia</label>
@@ -564,7 +564,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
     <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
     <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
     <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
-    <span class="footer-version">v1.1.9</span>
+    <span class="footer-version">v1.2.3</span>
   </div>
 </div>
 
@@ -575,7 +575,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
       <div class="brand">🎱 BINGOMASTER — PAINEL PÚBLICO</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.9</span>
+      <span class="version-badge">v1.2.3</span>
       <span class="header-clock" id="pub-header-clock">--:--:--</span>
       <span class="status-badge idle" id="pub-status-badge">⚪ Não iniciado</span>
       <button class="btn-back" onclick="ativarAudioPublico()" id="btn-audio-public" style="font-size:0.75rem;">🔇 Som</button>
@@ -680,7 +680,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
 <div class="toast" id="toast"><div class="toast-title" id="toast-title">Notificação</div><div id="toast-msg">Mensagem</div></div>
 <div class="print-area" id="print-area"></div>
 <script>
-const APP_VERSION = '1.1.9';
+const APP_VERSION = '1.2.3';
 
 (function() {
   const params = new URLSearchParams(window.location.search);
@@ -794,22 +794,69 @@ function garantirGradeCartela(card) {
 }
 
 const STORAGE_KEY = 'bm_state_v1';
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ drawn: state.drawn, drawnSet: Array.from(state.drawnSet), winners: state.winners, cards: state.cards, nextCardNumber: state.nextCardNumber, roundStatus: state.roundStatus, patterns: state.patterns, savedAt: Date.now() })); } catch(e) {} }
+
+/* ============ v1.2.3 — PERSISTÊNCIA BLINDADA ============ */
+function saveState() {
+  try {
+    const payload = {
+      drawn: state.drawn,
+      drawnSet: Array.from(state.drawnSet),
+      winners: state.winners,
+      cards: state.cards,
+      nextCardNumber: state.nextCardNumber,
+      roundStatus: state.roundStatus,
+      patterns: state.patterns,
+      savedAt: Date.now(),
+      _version: '1.2.3'
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    return true;
+  } catch (e) {
+    console.error('[BM] saveState FALHOU:', e);
+    try {
+      const fallback = {
+        drawn: state.drawn,
+        drawnSet: Array.from(state.drawnSet),
+        winners: [],
+        cards: state.cards,
+        nextCardNumber: state.nextCardNumber,
+        roundStatus: state.roundStatus,
+        patterns: state.patterns,
+        savedAt: Date.now(),
+        _version: '1.2.3',
+        _fallback: true
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+      console.warn('[BM] saveState: gravado em modo fallback (sem winners) por falta de espaço.');
+      return true;
+    } catch (e2) {
+      console.error('[BM] saveState FALHOU 2x:', e2);
+      return false;
+    }
+  }
+}
 
 function loadState() {
   try {
     const r = localStorage.getItem(STORAGE_KEY);
-    if (!r) return false;
-    const s = JSON.parse(r);
-    state.drawn = s.drawn || [];
-    state.drawnSet = new Set(s.drawnSet || []);
-    state.winners = s.winners || [];
+    if (!r) {
+      console.log('[BM] loadState: nenhum dado salvo ainda.');
+      return false;
+    }
+    let s;
+    try { s = JSON.parse(r); } catch (e) {
+      console.error('[BM] loadState: JSON corrompido no localStorage:', e);
+      return false;
+    }
+
+    state.drawn = Array.isArray(s.drawn) ? s.drawn : [];
+    state.drawnSet = new Set(Array.isArray(s.drawnSet) ? s.drawnSet : state.drawn.map(function(b){ return b.letter + b.number; }));
+    state.winners = Array.isArray(s.winners) ? s.winners : [];
     state.cards = Array.isArray(s.cards) ? s.cards : [];
 
     state.cards.forEach(function(card, idx) {
       try {
         garantirGradeCartela(card);
-        /* v1.2.0 — garante campo binged como boolean em cartelas antigas */
         if (card.binged === undefined) card.binged = false;
       } catch (e) {
         console.warn('[BM] Cartela malformada ignorada no loadState, índice ' + idx + ':', e);
@@ -819,12 +866,19 @@ function loadState() {
     state.nextCardNumber = (s.nextCardNumber && !isNaN(parseInt(s.nextCardNumber, 10)))
       ? parseInt(s.nextCardNumber, 10)
       : (state.cards.length ? Math.max.apply(null, state.cards.map(getCardNumber)) + 1 : 1);
+
     state.roundStatus = s.roundStatus || 'idle';
-    if (s.patterns) state.patterns = Object.assign({}, state.patterns, s.patterns);
+
+    if (s.patterns) {
+      state.patterns = Object.assign({}, state.patterns, s.patterns);
+    }
+
     if (state.roundStatus === 'running' && state.drawn.length === 0 && state.winners.length === 0) {
       state.roundStatus = 'idle';
       saveState();
     }
+
+    console.log('[BM] loadState OK: ' + state.cards.length + ' cartela(s), ' + state.drawn.length + ' bola(s), ' + state.winners.length + ' ganhador(es).');
     return true;
   } catch (e) {
     console.error('[BM] Erro no loadState:', e);
@@ -855,13 +909,11 @@ function setStyle(estilo, btn) { cardDesign.estilo = estilo; document.querySelec
 function setTipoCodigo(t) { cardDesign.tipoCodigo = t; saveDesign(); updateDesignPreview(); }
 function updateDesignPreview() { const ids = ['design-event','design-date','design-horario','design-municipio','design-paroquia','design-valor-cartela','design-operator','design-phone','premio1','premio2','premio3','premio4','premio5','premio6','design-arte-url','design-regras']; const keys = ['evento','data','horario','municipio','paroquia','valorCartela','operator','phone','premio1','premio2','premio3','premio4','premio5','premio6','arteFundoUrl','regras']; ids.forEach(function(id, i) { const el = document.getElementById(id); if (el) cardDesign[keys[i]] = el.value || ''; }); renderPreview(); }
 
-/* ============ QR CODE -> SOMENTE PAINEL PÚBLICO ============ */
 function gerarLinkCodigo(idCartela) {
   return PUBLIC_PANEL_DOMAIN;
 }
 function urlQRCode(texto, tamanho) { tamanho = tamanho || 200; return 'https://api.qrserver.com/v1/create-qr-code/?size=' + tamanho + 'x' + tamanho + '&data=' + encodeURIComponent(texto) + '&bgcolor=ffffff&color=000000&margin=1&format=png'; }
 
-/* ============ INFO EVENTO PÚBLICO ============ */
 function atualizarInfoEventoPublico() {
   const info = infoEventoPublico || { evento: cardDesign.evento, data: cardDesign.data, horario: cardDesign.horario, municipio: cardDesign.municipio, paroquia: cardDesign.paroquia, valorCartela: cardDesign.valorCartela };
   const elBlock = document.getElementById('pub-info-evento');
@@ -1043,7 +1095,7 @@ async function sincronizarCadastros(silencioso) {
 
 /* ============ LIMPAR NUVEM ============ */
 async function limparSupabase() {
-  if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem, cartelas publicadas e zerar a rodada atual?\n\nAs cartelas locais também serão apagadas — será necessário gerar novamente.\nO login no celular será solicitado novamente no próximo bingo.')) return;
+  if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem, cartelas publicadas e zerar a rodada atual?\n\nAs cartelas locais também serão apagadas — será necessário gerar novamente.')) return;
   showToast('🗑️ Limpando...', 'Apagando registros na nuvem...');
   try {
     let apagadosCad = 0;
@@ -1456,9 +1508,6 @@ function deletarModelo(i) { const m = carregarModelos(); if (!m[i]) return; if (
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function showToast(title, msg) { const t = document.getElementById('toast'); if (!t) return; document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4000); }
 
-/* ============ v1.2.0 — Login com persistência ============ */
-/* Ao recarregar a página, se o usuário estava logado, entra direto no operator
-   e sincroniza os dados da nuvem. Sair = limpa a flag. */
 function doLogin() {
   const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value;
   const err = document.getElementById('login-error');
@@ -1522,7 +1571,6 @@ function getValidWinners() {
   return (state.winners || []).filter(isValidWinner);
 }
 
-/* ============ v1.2.2 — Sincroniza checkboxes de padrão com state.patterns ============ */
 function syncPatternCheckboxes() {
   try {
     document.querySelectorAll('input[type="checkbox"][onchange*="togglePattern"]').forEach(function(cb) {
@@ -1572,11 +1620,11 @@ function renderStats() {
   if (!window._bmVersionFixed) {
     window._bmVersionFixed = true;
     try {
-      if (document.title.indexOf('1.1.8') !== -1) document.title = document.title.replace(/1\.1\.8/g, '1.1.9');
-      document.querySelectorAll('.version-badge').forEach(function(el) { if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.1.9'; });
-      document.querySelectorAll('.footer-version').forEach(function(el) { if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.1.9'; });
+      if (document.title.indexOf('1.1.8') !== -1) document.title = document.title.replace(/1\.1\.8/g, '1.2.3');
+      document.querySelectorAll('.version-badge').forEach(function(el) { if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.2.3'; });
+      document.querySelectorAll('.footer-version').forEach(function(el) { if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.2.3'; });
       document.querySelectorAll('.login-sub span').forEach(function(el) {
-        if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.1.9';
+        if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.2.3';
       });
     } catch(e) {}
   }
@@ -1730,7 +1778,7 @@ function renderWinners() {
   }).join('');
 }
 
-/* ============ v1.2.2 — CALCULAR PROGRESSO (QUINA = LINHA COMPLETA) ============ */
+/* ============ v1.2.2 — CALCULAR PROGRESSO (QUINA = LINHA COMPLETA, FREE CONTA) ============ */
 function calcularProgressoCartela(card) {
   garantirGradeCartela(card);
   if (card.binged) return { missing: 999, patternKey: 'binged', patternLabel: 'Bingada', totalMarked: 0, marked: [], lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 };
@@ -1799,7 +1847,6 @@ function calcularProgressoCartela(card) {
     candidates.push({ key:'cantos', label:'Cantos', missing: un, priority: 70, lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
-  /* v1.2.2 — QUINA = qualquer LINHA COMPLETA (horizontal, vertical ou diagonal) */
   if (state.patterns.quina) {
     let bestQ = { missing: 99, type: null, index: -1 };
     for (let r = 0; r < 5; r++) {
@@ -1960,7 +2007,7 @@ function renderPublic() {
   }
 }
 
-/* ============ v1.2.2 — COMPUTE WINNING CELLS (QUINA = LINHA COMPLETA) ============ */
+/* ============ v1.2.2 — COMPUTE WINNING CELLS ============ */
 function computeWinningCells(marked, patternKey, card, lineIndex, colIndex, quinaLineType, quinaLineIndex) {
   const cells = new Set();
   if (!marked) return cells;
@@ -2239,7 +2286,6 @@ function undoLastBall() {
   }
 }
 
-/* ============ v1.2.2 — ANNOUNCE WINNER (grava quinaLineType/quinaLineIndex) ============ */
 function announceWinner() {
   const winnersIds = new Set((state.winners || []).map(function(w) { return String(w.id || w.cardId || '').toUpperCase(); }));
   const novos = [];
@@ -2352,8 +2398,132 @@ async function changeCredentials() {
   showToast('✅ Credenciais salvas', 'Login do celular atualizado e sessão reiniciada.');
 }
 
-function exportBackup() { const blob = new Blob([JSON.stringify(state)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup.json'; a.click(); }
-function importBackup(inp) { /* implementação base */ }
+/* ============ v1.2.3 — EXPORT/IMPORT BACKUP REAL ============ */
+function exportBackup() {
+  try {
+    const payload = {
+      _app: 'BingoMaster',
+      _version: '1.2.3',
+      _exportedAt: new Date().toISOString(),
+      drawn: state.drawn || [],
+      drawnSet: Array.from(state.drawnSet || []),
+      winners: state.winners || [],
+      cards: state.cards || [],
+      nextCardNumber: state.nextCardNumber || 1,
+      roundStatus: state.roundStatus || 'idle',
+      patterns: state.patterns || {}
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bingomaster_backup_' + new Date().toISOString().slice(0,19).replace(/[:T]/g,'-') + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    showToast('💾 Backup exportado', (state.cards || []).length + ' cartela(s), ' + (state.winners || []).length + ' ganhador(es), ' + (state.drawn || []).length + ' bola(s).');
+  } catch (e) {
+    console.error('[BM] Erro em exportBackup:', e);
+    showToast('❌ Erro', 'Não foi possível exportar o backup.');
+  }
+}
+
+function importBackup(inp) {
+  const file = inp && inp.files && inp.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const text = ev.target.result;
+      const data = JSON.parse(text);
+
+      if (!data || typeof data !== 'object') {
+        showToast('❌ Erro', 'Arquivo JSON inválido.');
+        return;
+      }
+
+      const hasAny = ('cards' in data) || ('drawn' in data) || ('winners' in data) || ('roundStatus' in data);
+      if (!hasAny) {
+        showToast('❌ Erro', 'Arquivo não parece um backup do BingoMaster.');
+        return;
+      }
+
+      const cardsCount = Array.isArray(data.cards) ? data.cards.length : 0;
+      const winnersCount = Array.isArray(data.winners) ? data.winners.length : 0;
+      const drawnCount = Array.isArray(data.drawn) ? data.drawn.length : 0;
+
+      if (!confirm(
+        'Restaurar backup?\n\n' +
+        '• Cartelas: ' + cardsCount + '\n' +
+        '• Ganhadores: ' + winnersCount + '\n' +
+        '• Bolas sorteadas: ' + drawnCount + '\n\n' +
+        'Tudo o que está atualmente na memória será substituído.'
+      )) {
+        try { inp.value = ''; } catch(e) {}
+        return;
+      }
+
+      if (Array.isArray(data.cards)) {
+        state.cards = data.cards.map(function(c) {
+          const card = Object.assign({}, c);
+          if (card.binged === undefined) card.binged = false;
+          if (!card.player) card.player = {};
+          if (!card.sold) card.sold = false;
+          try { garantirGradeCartela(card); } catch(e) { console.warn('[BM] import: cartela malformada:', e); }
+          return card;
+        });
+      }
+
+      if (Array.isArray(data.drawn)) {
+        state.drawn = data.drawn;
+        state.drawnSet = new Set(data.drawn.map(function(b){ return b.letter + b.number; }));
+      }
+
+      if (Array.isArray(data.winners)) {
+        state.winners = data.winners;
+      }
+
+      if (data.roundStatus) state.roundStatus = data.roundStatus;
+      if (data.patterns && typeof data.patterns === 'object') {
+        state.patterns = Object.assign({}, state.patterns, data.patterns);
+      }
+
+      if (typeof data.nextCardNumber === 'number' && !isNaN(data.nextCardNumber)) {
+        state.nextCardNumber = data.nextCardNumber;
+      } else if (state.cards.length) {
+        state.nextCardNumber = Math.max.apply(null, state.cards.map(getCardNumber)) + 1;
+      } else {
+        state.nextCardNumber = 1;
+      }
+
+      saveState();
+
+      try { syncPatternCheckboxes(); } catch(e) {}
+      try { renderAll(); } catch (e) { console.error('[BM] renderAll após import:', e); }
+
+      if (state.user) {
+        try { publicarCartelasNuvem(true); } catch(e) {}
+        try { publicarEstadoNuvem(true); } catch(e) {}
+        try { publicarJogadoresNuvem(true); } catch(e) {}
+      }
+
+      console.log('[BM] Backup restaurado: ' + state.cards.length + ' cartelas, ' + state.drawn.length + ' bolas, ' + state.winners.length + ' ganhadores.');
+      showToast('✅ Backup restaurado', state.cards.length + ' cartela(s), ' + state.drawn.length + ' bola(s), ' + state.winners.length + ' ganhador(es).');
+    } catch (e) {
+      console.error('[BM] Erro em importBackup:', e);
+      showToast('❌ Erro', 'Falha ao restaurar: ' + (e.message || e));
+    } finally {
+      try { inp.value = ''; } catch(e) {}
+    }
+  };
+  reader.onerror = function() {
+    showToast('❌ Erro', 'Não foi possível ler o arquivo.');
+    try { inp.value = ''; } catch(e) {}
+  };
+  reader.readAsText(file);
+}
+
 function resetarIdsImportados() { showToast('🔧', 'IDs resetados.'); }
 
 async function clearSavedState() {
@@ -2367,7 +2537,6 @@ async function clearSavedState() {
 function ativarAudioPublico() { enableAudio(); showToast('🔊', 'Áudio ativado.'); }
 function closeModal() { document.getElementById('card-modal').classList.remove('show'); }
 
-/* ============ v1.2.2 — openCardModal (consulta estática completa) ============ */
 function openCardModal(id) {
   const card = (state.cards || []).find(x => x.id === id);
   if (!card) return;
@@ -2597,9 +2766,53 @@ try {
       showScreen('operator');
       enableAudio();
       syncPatternCheckboxes();
-      console.log('[BM] v1.2.2: login restaurado para "' + loggedUser + '".');
+      console.log('[BM] v1.2.3: login restaurado para "' + loggedUser + '".');
     }
   } catch(e) { console.warn('[BM] Restore login:', e); }
+})();
+
+/* ============ v1.2.3 — AUTO-SAVE ROBUSTO ============ */
+(function() {
+  let dirty = false;
+  const _origSave = window.saveState;
+  window.saveState = function() {
+    dirty = false;
+    try { return _origSave(); } catch(e) { console.error('[BM] saveState wrapper:', e); return false; }
+  };
+
+  function flush() {
+    try { saveState(); } catch(e) { console.warn('[BM] flush saveState:', e); }
+  }
+
+  window.addEventListener('beforeunload', function() {
+    try { saveState(); } catch(e) {}
+  });
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') flush();
+  });
+
+  setInterval(function() {
+    if (dirty) flush();
+  }, 20000);
+
+  console.log('[BM] v1.2.3: auto-save ativo (beforeunload, pagehide, visibilitychange, 20s).');
+})();
+
+/* ============ v1.2.3 — Hook saveState nos pontos críticos ============ */
+(function() {
+  function wrap(name) {
+    const orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function() {
+      const res = orig.apply(this, arguments);
+      try { saveState(); } catch(e) { console.warn('[BM] post-' + name + ' saveState:', e); }
+      return res;
+    };
+  }
+  ['doGenerateCards', 'toggleBinged', 'toggleBall', 'undoLastBall', 'announceWinner',
+   'startBingo', 'endBingo', 'resetRound', 'endRound', 'togglePattern'].forEach(wrap);
+  console.log('[BM] v1.2.3: saveState hooks instalados.');
 })();
 
 (function() {
