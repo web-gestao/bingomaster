@@ -4,1093 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0e1a">
-<title>BingoMaster — Operador v1.1.8</title>
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
-<script>
-/* ============ MODO PÚBLICO ANTECIPADO (QR CODE) ============ */
-(function() {
-  try {
-    var p = new URLSearchParams(window.location.search);
-    var modo = (p.get('modo') || '').toLowerCase();
-    if (modo === 'public' || modo === 'publico' || modo === 'painel') {
-      document.documentElement.classList.add('modo-publico');
-    }
-  } catch(e) {}
-})();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-<script>
-  window._libsReady = new Promise(function(resolve) {
-    var tentativas = 0;
-    var check = setInterval(function() {
-      tentativas++;
-      if (typeof JsBarcode !== 'undefined' || tentativas > 30) {
-        clearInterval(check);
-        resolve();
-      }
-    }, 100);
-  });
-</script>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-:root {
-  --bg-dark: #0a0e1a; --bg-panel: #131a2b; --bg-card: #1c2540; --bg-hover: #263156;
-  --border: #2a3556; --text: #e8ecf5; --text-dim: #8892b0;
-  --accent: #4a9eff; --accent-glow: #4a9eff88;
-  --green: #22c55e; --green-glow: #22c55e88;
-  --gold: #fbbf24; --gold-glow: #fbbf2488;
-  --red: #ef4444; --purple: #a855f7; --cyan: #06b6d4;
-  --color-B: #3b82f6; --color-I: #ef4444; --color-N: #22c55e; --color-G: #fbbf24; --color-O: #a855f7;
-}
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: radial-gradient(ellipse at top, #1a2340 0%, #0a0e1a 70%); color: var(--text); min-height: 100vh; }
-button { font-family: inherit; }
-input, select, textarea { font-family: inherit; }
-
-/* ============ MODO PÚBLICO (QR) — SEM LOGIN ============ */
-html.modo-publico #screen-login,
-html.modo-publico #screen-entry,
-html.modo-publico #screen-operator { display: none !important; }
-html.modo-publico #screen-public { display: flex !important; }
-html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !important; }
-
-#screen-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; }
-.login-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; padding: 45px 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-.login-logo { text-align: center; font-size: 2.2rem; font-weight: 900; letter-spacing: 3px; margin-bottom: 6px; background: linear-gradient(135deg, var(--gold), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.login-sub { text-align: center; color: var(--text-dim); font-size: 0.9rem; margin-bottom: 35px; }
-.form-group { margin-bottom: 18px; }
-.form-group label { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 8px; font-weight: 700; }
-.form-group input { width: 100%; padding: 13px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 1rem; }
-.form-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-.login-btn { width: 100%; padding: 14px; border-radius: 10px; border: none; background: linear-gradient(135deg, var(--accent), #6d4aff); color: white; font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 10px; }
-.login-btn:hover { box-shadow: 0 10px 24px var(--accent-glow); }
-.login-error { color: var(--red); font-size: 0.85rem; text-align: center; margin-top: 14px; min-height: 20px; }
-.login-hint { text-align: center; color: var(--text-dim); font-size: 0.8rem; margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--border); }
-.login-hint code { background: var(--bg-card); padding: 2px 8px; border-radius: 5px; color: var(--gold); font-weight: 700; }
-#screen-entry { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; }
-.entry-logo { font-size: 3.5rem; font-weight: 900; letter-spacing: 4px; margin-bottom: 10px; background: linear-gradient(135deg, var(--gold), var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.entry-subtitle { color: var(--text-dim); font-size: 1.1rem; margin-bottom: 40px; }
-.entry-cards { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
-.entry-card { background: var(--bg-panel); border: 2px solid var(--border); border-radius: 20px; padding: 40px 35px; width: 320px; text-align: center; cursor: pointer; }
-.entry-card:hover { border-color: var(--accent); transform: translateY(-6px); box-shadow: 0 20px 40px rgba(74,158,255,0.2); }
-.entry-card .icon { font-size: 4rem; margin-bottom: 20px; display: block; }
-.entry-card h2 { font-size: 1.5rem; margin-bottom: 12px; }
-.entry-card p { color: var(--text-dim); font-size: 0.95rem; line-height: 1.5; margin-bottom: 25px; }
-.entry-card .btn { display: inline-block; padding: 12px 35px; border-radius: 10px; font-weight: 700; background: linear-gradient(135deg, var(--accent), #6d4aff); color: white; border: none; cursor: pointer; }
-.app-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--bg-panel); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 10px; }
-.app-header .brand { font-size: 1.4rem; font-weight: 900; letter-spacing: 2px; background: linear-gradient(135deg, var(--gold), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.app-header .meta { display: flex; gap: 20px; align-items: center; font-size: 0.9rem; color: var(--text-dim); flex-wrap: wrap; }
-.header-clock { background: var(--bg-card); padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); color: var(--gold); font-weight: 700; font-size: 0.85rem; }
-.version-badge { background: var(--bg-card); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border); color: var(--text-dim); font-weight: 700; font-size: 0.75rem; letter-spacing: 1px; }
-.status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-.status-badge.idle { background: rgba(239,68,68,0.2); color: var(--red); border: 1px solid var(--red); }
-.status-badge.running { background: rgba(34,197,94,0.2); color: var(--green); border: 1px solid var(--green); }
-.status-badge.ended { background: rgba(136,146,176,0.2); color: var(--text-dim); border: 1px solid var(--text-dim); }
-.btn-back { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
-.btn-back:hover { border-color: var(--accent); color: var(--accent); }
-#screen-operator { display: none; min-height: 100vh; flex-direction: column; }
-.tabs-bar { display: flex; gap: 4px; padding: 8px 16px 0; background: var(--bg-panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
-.tab-btn { padding: 11px 22px; background: transparent; border: none; border-bottom: 3px solid transparent; color: var(--text-dim); font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; text-transform: uppercase; position: relative; }
-.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-.tab-content { display: none; flex: 1; }
-.tab-content.active { display: block; }
-.op-body { display: grid; grid-template-columns: 1.1fr 1.3fr 0.9fr; gap: 16px; padding: 16px; }
-.op-body-2col { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; padding: 16px; }
-.op-col { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; overflow-y: auto; max-height: calc(100vh - 190px); }
-.col-title { font-size: 0.95rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
-.balls-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.balls-col-header { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
-.col-letter { text-align: center; font-weight: 900; font-size: 1.3rem; padding: 6px 0; border-radius: 8px; }
-.col-letter.B { background: var(--color-B); color: white; }
-.col-letter.I { background: var(--color-I); color: white; }
-.col-letter.N { background: var(--color-N); color: white; }
-.col-letter.G { background: var(--color-G); color: #1a1a1a; }
-.col-letter.O { background: var(--color-O); color: white; }
-.ball { aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem; cursor: pointer; border: 2px solid transparent; user-select: none; }
-.ball.available { background: var(--bg-card); color: var(--text-dim); border-color: var(--border); }
-.ball.available:hover { background: var(--bg-hover); color: var(--text); border-color: var(--accent); transform: scale(1.08); }
-.ball.drawn { background: var(--green); color: white; border-color: #16a34a; }
-.ball.last { background: var(--gold); color: #1a1a1a; border-color: #d97706; }
-.ball.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
-.round-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-.btn-start-bingo { padding: 14px; border-radius: 12px; border: none; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; font-weight: 900; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
-.btn-start-bingo:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-end-bingo { padding: 14px; border-radius: 12px; border: 2px solid var(--red); background: rgba(239,68,68,0.15); color: var(--red); font-weight: 900; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
-.btn-end-bingo:disabled { opacity: 0.4; cursor: not-allowed; }
-.winners-list, .next-list { display: flex; flex-direction: column; gap: 8px; }
-.winner-item { background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05)); border-left: 4px solid var(--gold); padding: 10px 14px; border-radius: 8px; }
-.winner-item .name { font-weight: 700; font-size: 0.95rem; }
-.winner-item .pattern { font-size: 0.8rem; color: var(--gold); font-weight: 600; margin-top: 2px; }
-.winner-item .ball-tag { background: var(--gold); color: #1a1a1a; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 800; display: inline-block; margin-top: 4px; }
-.next-item { background: var(--bg-card); border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; font-size: 0.85rem; cursor: pointer; }
-.next-item .card-id { font-weight: 700; color: var(--accent); }
-.next-item .missing { color: var(--text-dim); }
-.section-divider { margin: 18px 0 14px; padding-top: 14px; border-top: 1px dashed var(--border); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); font-weight: 700; }
-.control-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-.control-info { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; color: var(--text-dim); }
-.control-info strong { color: var(--text); }
-.pattern-toggle { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--bg-card); cursor: pointer; font-size: 0.85rem; }
-.pattern-toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
-.action-btn { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-weight: 600; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.action-btn:hover { background: var(--bg-hover); border-color: var(--accent); }
-.action-btn.danger { border-color: var(--red); color: var(--red); }
-.action-btn.danger:hover { background: rgba(239,68,68,0.15); }
-.action-btn.primary { background: linear-gradient(135deg, var(--accent), #6d4aff); border: none; color: white; }
-.action-btn.small { width: auto; padding: 7px 12px; font-size: 0.78rem; }
-.op-footer { display: flex; align-items: center; justify-content: space-around; padding: 12px 24px; background: var(--bg-panel); border-top: 1px solid var(--border); font-size: 0.9rem; flex-wrap: wrap; gap: 12px; }
-.op-footer .last-ball-badge { display: flex; align-items: center; gap: 10px; }
-.op-footer .last-ball-badge .circle { width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #1a1a1a; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-.footer-version { color: var(--text-dim); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; }
-
-/* ===== PAINEL PÚBLICO ===== */
-#screen-public { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
-.pub-body { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto 1fr 1fr auto; gap: 8px; padding: 8px 12px; flex: 1; min-height: 0; overflow: hidden; }
-.pub-block { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; min-height: 0; }
-.pub-block .block-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1.8px; color: var(--text-dim); font-weight: 700; margin-bottom: 6px; }
-#pub-info-evento { grid-column: 1 / span 2; grid-row: 1; background: linear-gradient(135deg, #1e40af, #2563eb); border-radius: 14px; padding: 8px 14px; color: white; display: none; }
-#pub-info-evento.show { display: block; }
-#pub-info-evento .evento-nome { font-size: 1.15rem; font-weight: 900; text-align: center; letter-spacing: 2px; margin-bottom: 2px; }
-#pub-info-evento .evento-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
-#pub-info-evento .evento-item { text-align: center; background: rgba(255,255,255,0.15); padding: 3px 5px; border-radius: 6px; }
-#pub-info-evento .evento-item .label { font-size: 0.58rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; font-weight: 700; }
-#pub-info-evento .evento-item .value { font-size: 0.8rem; font-weight: 800; margin-top: 1px; }
-
-#pub-grid { grid-column: 1; grid-row: 2 / span 4; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 10px 12px; }
-#pub-grid .pub-balls-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-#pub-grid .pub-balls-grid > div { display: flex; flex-direction: column; min-height: 0; height: 100%; }
-#pub-grid .pub-col-header { text-align: center; font-weight: 900; font-size: 1.05rem; padding: 2px 0; border-radius: 7px; margin-bottom: 3px; flex-shrink: 0; }
-.pub-col-header.B { background: var(--color-B); color: white; }
-.pub-col-header.I { background: var(--color-I); color: white; }
-.pub-col-header.N { background: var(--color-N); color: white; }
-.pub-col-header.G { background: var(--color-G); color: #1a1a1a; }
-.pub-col-header.O { background: var(--color-O); color: white; }
-#pub-grid .pub-balls-grid > div > div[id^="pub-col-"] { flex: 1; min-height: 0; display: grid !important; grid-template-rows: repeat(15, 1fr) !important; gap: 2px !important; }
-#pub-grid .pub-ball { aspect-ratio: auto !important; height: 100%; min-height: 0; width: 100%; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: clamp(0.6rem, 1.05vw, 0.95rem); line-height: 1; }
-.pub-ball.not-drawn { background: var(--bg-card); color: var(--text-dim); opacity: 0.45; }
-.pub-ball.drawn { background: var(--green); color: white; }
-.pub-ball.last { background: var(--gold); color: #1a1a1a; }
-#pub-grid .legend { margin-top: 4px; font-size: 0.65rem; flex-shrink: 0; }
-
-#pub-last-ball { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 6px 10px; }
-.last-ball-display { width: clamp(66px, 8.5vh, 96px); height: clamp(66px, 8.5vh, 96px); border-radius: 50%; background: linear-gradient(145deg, var(--gold), #d97706); display: flex; align-items: center; justify-content: center; font-size: clamp(1.6rem, 3.8vh, 2.6rem); font-weight: 900; color: #1a1a1a; margin: 4px 0; }
-.last-ball-display.idle { background: var(--bg-card); color: var(--text-dim); font-size: 1.2rem; }
-.pub-stats { display: flex; gap: 20px; margin-top: 2px; }
-.pub-stat .value { font-size: 1.25rem; font-weight: 900; color: var(--accent); }
-.pub-stat .label { font-size: 0.62rem; text-transform: uppercase; color: var(--text-dim); }
-
-#pub-winners { grid-column: 2; grid-row: 3; min-height: 0; overflow-y: auto; }
-.pub-winners-list { display: flex; flex-direction: column; gap: 6px; }
-.pub-winner-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: linear-gradient(135deg, rgba(251,191,36,0.18), rgba(251,191,36,0.04)); border-radius: 10px; border-left: 4px solid var(--gold); }
-.pub-winner-item .pos { font-size: 1.1rem; font-weight: 900; color: var(--gold); min-width: 26px; }
-.pub-winner-item .info { flex: 1; min-width: 0; }
-.pub-winner-item .info .name { font-weight: 800; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pub-winner-item .info .pattern { font-size: 0.72rem; color: var(--gold); font-weight: 600; margin-top: 1px; }
-.pub-winner-item .info .player-info { font-size: 0.68rem; color: var(--text-dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pub-winner-item .ball-final { background: var(--gold); color: #1a1a1a; padding: 3px 8px; border-radius: 10px; font-weight: 900; font-size: 0.78rem; flex-shrink: 0; }
-
-#pub-next { grid-column: 2; grid-row: 4; min-height: 0; overflow-y: auto; display: block; }
-.pub-next-list { display: flex; flex-direction: column; gap: 5px; }
-.pub-next-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 9px; background: var(--bg-card); border-radius: 8px; border-left: 3px solid var(--accent); font-size: 0.78rem; }
-.pub-next-item .id { font-weight: 800; color: var(--accent); }
-.pub-next-item .status { font-size: 0.72rem; color: var(--gold); font-weight: 700; }
-
-#pub-history { grid-column: 2; grid-row: 5; padding: 5px 8px; max-height: 52px; overflow: hidden; }
-#pub-history .block-title { margin-bottom: 2px; font-size: 0.65rem; }
-.pub-history-list { display: flex; flex-wrap: wrap; gap: 3px; max-height: 26px; overflow-y: auto; padding-right: 4px; }
-.pub-history-ball { padding: 1px 6px; border-radius: 5px; background: var(--bg-card); border: 1px solid var(--border); font-weight: 700; font-size: 0.68rem; }
-.pub-history-ball.latest { background: var(--gold); color: #1a1a1a; }
-
-.legend { display: flex; gap: 12px; margin-top: 6px; font-size: 0.68rem; color: var(--text-dim); justify-content: center; flex-wrap: wrap; }
-.legend span { display: flex; align-items: center; gap: 4px; }
-.legend .dot { width: 10px; height: 10px; border-radius: 3px; }
-.legend .dot.gray { background: var(--bg-card); border: 1px solid var(--border); }
-.legend .dot.green { background: var(--green); }
-.legend .dot.gold { background: var(--gold); }
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
-.modal-overlay.show { display: flex; }
-.modal-content { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 18px; padding: 30px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
-.modal-close { position: absolute; top: 14px; right: 14px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; }
-.modal-title { font-size: 1.3rem; font-weight: 900; text-align: center; margin-bottom: 8px; color: var(--gold); }
-.modal-subtitle { text-align: center; color: var(--text-dim); font-size: 0.9rem; margin-bottom: 20px; }
-.card-visual { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 20px 0; }
-.card-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-weight: 800; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border); }
-.card-cell.header.B { background: var(--color-B); color: white; }
-.card-cell.header.I { background: var(--color-I); color: white; }
-.card-cell.header.N { background: var(--color-N); color: white; }
-.card-cell.header.G { background: var(--color-G); color: #1a1a1a; }
-.card-cell.header.O { background: var(--color-O); color: white; }
-.card-cell.free { background: var(--purple); color: white; font-size: 0.75rem; }
-.card-cell.marked { background: var(--green); color: white; }
-.gen-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
-.preset-btn { padding: 12px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-weight: 700; cursor: pointer; }
-.preset-btn.active { background: linear-gradient(135deg, var(--accent), #6d4aff); border-color: transparent; color: white; }
-.gen-input-row { display: flex; gap: 10px; margin-bottom: 20px; }
-.gen-input-row input { flex: 1; padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 1rem; font-weight: 700; text-align: center; }
-.gen-summary { background: var(--bg-card); border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-dim); display: flex; justify-content: space-between; }
-.gen-summary strong { color: var(--gold); font-size: 1.1rem; }
-.gen-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.cards-toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.cards-toolbar input { flex: 1; min-width: 140px; padding: 9px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 0.85rem; }
-.cards-toolbar select { padding: 9px; border-radius: 8px; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
-.cards-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
-.card-row { display: flex; justify-content: space-between; padding: 9px 12px; background: var(--bg-card); border-radius: 8px; border-left: 3px solid var(--border); cursor: pointer; font-size: 0.85rem; }
-.card-row:hover { background: var(--bg-hover); border-left-color: var(--accent); }
-.card-row.winner { border-left-color: var(--gold); background: rgba(251,191,36,0.08); }
-.card-row.sold { border-left-color: var(--green); }
-.card-row.unsold { border-left-color: var(--red); opacity: 0.7; }
-.card-row .card-num { font-weight: 800; color: var(--accent); }
-.card-row.winner .card-num { color: var(--gold); }
-.card-row .card-status { font-size: 0.75rem; color: var(--text-dim); }
-.card-row .card-status.win { color: var(--gold); font-weight: 700; }
-.card-row .card-status.sold { color: var(--green); font-weight: 700; }
-.card-row .card-status.unsold { color: var(--red); font-weight: 700; }
-.card-row .card-player { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
-.players-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-.players-table th { background: var(--bg-card); color: var(--accent); padding: 10px 8px; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
-.players-table td { padding: 8px; border-bottom: 1px solid var(--border); }
-.players-table input { width: 100%; padding: 6px 8px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--text); font-size: 0.85rem; }
-.players-table input:focus { outline: none; border-color: var(--accent); background: var(--bg-card); }
-.toast { position: fixed; bottom: 30px; right: 30px; background: var(--bg-panel); border: 1px solid var(--accent); border-radius: 12px; padding: 16px 22px; font-size: 0.95rem; z-index: 9999; transform: translateY(120%); transition: transform 0.4s; max-width: 360px; }
-.toast.show { transform: translateY(0); }
-.toast .toast-title { font-weight: 800; color: var(--accent); margin-bottom: 4px; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-.design-section { background: var(--bg-card); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-.design-section h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin-bottom: 12px; font-weight: 700; }
-.style-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.style-btn { padding: 14px 8px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg-hover); color: var(--text); font-weight: 700; font-size: 0.8rem; cursor: pointer; text-align: center; }
-.style-btn:hover { border-color: var(--accent); }
-.style-btn.active { border-color: var(--accent); background: linear-gradient(135deg, var(--accent), #6d4aff); color: white; }
-.style-btn .preview-mini { width: 100%; height: 40px; border-radius: 4px; margin-bottom: 6px; }
-.card-preview-wrap { display: flex; justify-content: center; padding: 20px; background: #1a1a1a; border-radius: 12px; overflow: auto; max-height: 80vh; }
-.card-preview { width: 100%; max-width: 480px; background: white; color: black; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-.modelos-list { display: flex; flex-direction: column; gap: 8px; }
-.modelo-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-hover); padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--accent); cursor: pointer; }
-.modelo-item:hover { background: var(--bg-panel); }
-.modelo-item .nome { font-weight: 700; color: var(--text); }
-.modelo-item .info { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; }
-.modelo-item .actions { display: flex; gap: 6px; }
-.modelo-item .actions button { background: transparent; border: 1px solid var(--border); color: var(--text-dim); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
-.modelo-item .actions button:hover { border-color: var(--accent); color: var(--accent); }
-.modelo-item .actions button.del:hover { border-color: var(--red); color: var(--red); }
-
-@media print {
-  body { background: white !important; color: black !important; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  body > *:not(#print-area) { display: none !important; }
-  #print-area { display: block !important; position: static !important; left: auto !important; top: auto !important; padding: 0; margin: 0; width: 100%; }
-  .print-page { width: 210mm; height: 297mm; page-break-after: always; overflow: hidden; position: relative; background: #fff; color: #000; box-sizing: border-box; }
-  .print-page:last-child { page-break-after: auto; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  @page { margin: 0; size: A4 portrait; }
-}
-.print-area { display: none; }
-@media (max-width: 1200px) { .op-body { grid-template-columns: 1fr 1fr; } .op-col:nth-child(3) { grid-column: 1 / span 2; max-height: 300px; } }
-@media (max-width: 900px) {
-  .op-body, .op-body-2col { grid-template-columns: 1fr; } .op-col:nth-child(3) { grid-column: auto; }
-  #screen-public { height: auto; overflow-y: auto; padding-bottom: 96px; }
-  .pub-body { grid-template-columns: 1fr; grid-template-rows: auto; overflow: visible; }
-  #pub-info-evento, #pub-grid, #pub-last-ball, #pub-winners, #pub-next, #pub-history { grid-column: 1; grid-row: auto; }
-  #pub-grid .pub-ball { aspect-ratio: 1.4 !important; height: auto; }
-  #pub-history {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 400;
-    max-height: 84px; border-radius: 14px 14px 0 0; border-left: none; border-right: none; border-bottom: none;
-    border-top: 2px solid var(--gold); background: var(--bg-panel); padding: 6px 10px 8px;
-    box-shadow: 0 -6px 20px rgba(0,0,0,0.6);
-  }
-  #pub-history .block-title { color: var(--gold); font-size: 0.68rem; margin-bottom: 3px; }
-  .pub-history-list { max-height: 46px; overflow-y: auto; }
-  .entry-cards { flex-direction: column; align-items: center; } .style-options { grid-template-columns: repeat(2, 1fr); } #pub-info-evento .evento-grid { grid-template-columns: repeat(2, 1fr); }
-}
-#winner-screen { display: none; position: fixed; inset: 0; z-index: 99999; background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 70%); align-items: center; justify-content: center; padding: 40px; animation: winnerIn 0.6s ease-out; cursor: pointer; }
-#winner-screen.show { display: flex; }
-@keyframes winnerIn { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
-#winner-screen .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-#winner-screen .confetti span { position: absolute; top: -20px; font-size: 2rem; animation: confettiFall linear infinite; }
-@keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); } }
-.winner-content { position: relative; background: linear-gradient(145deg, #1c2540, #131a2b); border: 4px solid var(--gold); border-radius: 32px; padding: 50px 60px; max-width: 900px; width: 100%; text-align: center; box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); animation: winnerPulse 1.5s ease-in-out infinite; }
-@keyframes winnerPulse { 0%, 100% { box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); } 50% { box-shadow: 0 0 120px var(--gold), 0 30px 80px rgba(0,0,0,0.6); } }
-.winner-trophy { font-size: 6rem; margin-bottom: 10px; animation: bounce 1s infinite; }
-@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-.winner-title { font-size: 4rem; font-weight: 900; letter-spacing: 6px; background: linear-gradient(135deg, var(--gold), #fde68a, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; text-shadow: 0 0 40px var(--gold-glow); }
-.winner-pattern { font-size: 1.6rem; color: var(--gold); font-weight: 800; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 30px; }
-.winner-card-num { display: inline-block; background: var(--gold); color: #1a1a1a; font-size: 2rem; font-weight: 900; padding: 10px 30px; border-radius: 16px; margin-bottom: 30px; letter-spacing: 3px; }
-.winner-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; text-align: left; }
-.winner-info-item { background: rgba(255,255,255,0.05); border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 12px; }
-.winner-info-item .lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); font-weight: 700; margin-bottom: 4px; }
-.winner-info-item .val { font-size: 1.3rem; font-weight: 800; color: var(--text); word-break: break-word; }
-.winner-ball-badge { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; background: var(--green); color: white; padding: 10px 24px; border-radius: 30px; font-weight: 800; font-size: 1.2rem; }
-@media (max-width: 700px) { .winner-content { padding: 30px 24px; } .winner-title { font-size: 2.4rem; letter-spacing: 3px; } .winner-trophy { font-size: 4rem; } .winner-info-grid { grid-template-columns: 1fr; } .winner-info-item .val { font-size: 1.1rem; } }
-</style>
-</head>
-<body>
-
-<div id="screen-login">
-  <div class="login-box">
-    <div class="login-logo">🎱 BINGOMASTER</div>
-    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.8</span></div>
-    <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
-    <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
-    <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
-    <div class="login-error" id="login-error"></div>
-    <div class="login-hint">Padrão: <code>admin</code> / <code>admin123</code></div>
-  </div>
-</div>
-
-<div id="screen-entry">
-  <div class="entry-logo">🎱 BINGOMASTER</div>
-  <div class="entry-subtitle">Sistema Eletrônico de Bingo Clássico — 75 bolas</div>
-  <div class="entry-cards">
-    <div class="entry-card" onclick="showScreen('operator')"><span class="icon">🔐</span><h2>Acesso Operador</h2><p>Controle total do sorteio, geração de cartelas e registro de ganhadores.</p><button class="btn">ENTRAR</button></div>
-    <div class="entry-card" onclick="showScreen('public')"><span class="icon">📺</span><h2>Painel Público</h2><p>Visualização em tempo real: bolas sorteadas e ganhadores.</p><button class="btn">ABRIR PAINEL</button></div>
-  </div>
-</div>
-
-<div id="screen-operator">
-  <header class="app-header">
-    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
-      <button class="btn-back" onclick="showScreen('entry')">← Voltar</button>
-      <div class="brand">🎱 BINGOMASTER — OPERADOR</div>
-    </div>
-    <div class="meta">
-      <span class="version-badge">v1.1.8</span>
-      <span class="header-clock" id="op-header-clock">--:--:--</span>
-      <span class="status-badge idle" id="op-status-badge">⚪ Não iniciado</span>
-      <span>👤 <strong id="op-user">admin</strong></span>
-      <button class="btn-back" onclick="logout()" style="font-size:0.75rem;">Sair</button>
-    </div>
-  </header>
-
-  <div class="tabs-bar">
-    <button class="tab-btn active" onclick="switchTab('sorteio', this)">🎯 Sorteio</button>
-    <button class="tab-btn" onclick="switchTab('cartelas', this)">🎫 Cartelas</button>
-    <button class="tab-btn" onclick="switchTab('jogadores', this)">👥 Jogadores</button>
-    <button class="tab-btn" onclick="switchTab('design', this)">🎨 Design</button>
-    <button class="tab-btn" onclick="switchTab('controles', this)">⚙️ Controles</button>
-  </div>
-
-  <div class="tab-content active" id="tab-sorteio">
-    <div class="op-body">
-      <div class="op-col">
-        <div class="col-title">🎯 Painel de Sorteio</div>
-        <div class="round-controls">
-          <button class="btn-start-bingo" id="btn-start" onclick="startBingo()">▶️ INICIAR BINGO</button>
-          <button class="btn-end-bingo" id="btn-end" onclick="endBingo()" disabled>⏹️ ENCERRAR</button>
-        </div>
-        <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:12px;">Clique em INICIAR BINGO para liberar as bolas. Depois clique na bola sorteada (clique novamente para desfazer).</p>
-        <div class="balls-col-header">
-          <div class="col-letter B">B</div><div class="col-letter I">I</div><div class="col-letter N">N</div><div class="col-letter G">G</div><div class="col-letter O">O</div>
-        </div>
-        <div class="balls-grid" id="op-balls-grid"></div>
-      </div>
-      <div class="op-col">
-        <div class="col-title">🏆 Ganhadores da Rodada</div>
-        <div class="winners-list" id="op-winners"><p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p></div>
-        <div class="section-divider">📊 Próximos a Ganhar</div>
-        <div class="next-list" id="op-next"></div>
-      </div>
-      <div class="op-col">
-        <div class="col-title">📊 Estatísticas</div>
-        <div class="control-row">
-          <div class="control-info"><span>Cartelas geradas</span><strong id="op-cards-count">0</strong></div>
-          <div class="control-info"><span>Vendidas</span><strong id="op-sold-count" style="color:var(--green);">0</strong></div>
-          <div class="control-info"><span>Não vendidas</span><strong id="op-unsold-count" style="color:var(--red);">0</strong></div>
-          <div class="control-info"><span>Bolas sorteadas</span><strong id="op-drawn-count">0</strong></div>
-          <div class="control-info"><span>Bolas restantes</span><strong id="op-remaining-count">75</strong></div>
-        </div>
-        <div class="section-divider">⚡ Ações Rápidas</div>
-        <div class="control-row">
-          <button class="action-btn" onclick="undoLastBall()">⏪ Desfazer último sorteio</button>
-          <button class="action-btn primary" onclick="announceWinner()">📢 Anunciar ganhador</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-content" id="tab-cartelas">
-    <div class="op-body-2col">
-      <div class="op-col">
-        <div class="col-title">🎫 Gerenciar Cartelas</div>
-        <div class="control-row">
-          <button class="action-btn primary" onclick="openGenModal()">➕ Gerar novas cartelas</button>
-          <button class="action-btn" onclick="printCards()">🖨️ Imprimir todas / PDF</button>
-          <button class="action-btn" onclick="exportCardsCSV()">📄 Exportar CSV</button>
-        </div>
-        <div class="section-divider">Filtros</div>
-        <div class="cards-toolbar">
-          <input type="text" id="card-search" placeholder="🔍 Buscar nº..." oninput="renderCardsList()">
-          <select id="card-filter" onchange="renderCardsList()">
-            <option value="all">Todas</option><option value="sold">Vendidas</option><option value="unsold">Não vendidas</option>
-          </select>
-        </div>
-      </div>
-      <div class="op-col">
-        <div class="col-title">📋 Lista de Cartelas (<span id="cards-list-count">0</span>)</div>
-        <div class="cards-list" id="cards-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-content" id="tab-jogadores">
-    <div class="op-col" style="max-height:calc(100vh - 190px);margin:16px;">
-      <div class="col-title">👥 Cadastro de Jogadores</div>
-      <div class="cards-toolbar" style="margin-bottom:16px;">
-        <input type="text" id="player-search" placeholder="🔍 Buscar jogador ou cartela..." oninput="renderPlayersTable()">
-        <button class="action-btn small" onclick="exportPlayersCSV()">📄 Exportar CSV</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table class="players-table">
-          <thead><tr><th style="width:110px;">Cartela</th><th style="width:70px;">Status</th><th>Nome</th><th style="width:150px;">Cidade</th><th style="width:150px;">Telefone</th><th style="width:120px;">Vendedor</th></tr></thead>
-          <tbody id="players-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-content" id="tab-design">
-    <div class="op-body-2col">
-      <div class="op-col" style="max-height:calc(100vh - 190px);">
-        <div class="col-title">🎨 Personalizar Cartela</div>
-        <div class="design-section">
-          <h4>📐 Layout</h4>
-          <div class="control-row">
-            <label class="pattern-toggle"><input type="radio" name="layout-tipo" value="tradicional" onchange="setLayout('tradicional')"> Tradicional (1 cartela)</label>
-            <label class="pattern-toggle"><input type="radio" name="layout-tipo" value="eletronico" checked onchange="setLayout('eletronico')"> <b>Eletrônico (2 cartelas + 2 fichas por A4)</b></label>
-            <label class="pattern-toggle"><input type="radio" name="layout-tipo" value="matriz_premios" onchange="setLayout('matriz_premios')"> <b>Matriz + 5 Prêmios (Arte Canva)</b></label>
-            <label class="pattern-toggle"><input type="radio" name="layout-tipo" value="tres_cartelas_arte" onchange="setLayout('tres_cartelas_arte')"> <b>3 Cartelas Grandes (Arte Base - 2 cima, 1 baixo)</b></label>
-            <label class="pattern-toggle"><input type="radio" name="layout-tipo" value="profissional_acessivel" onchange="setLayout('profissional_acessivel')"> <b>Cartela Profissional Acessível (3 por A4 com Canhoto)</b></label>
-          </div>
-        </div>
-        <div class="design-section" id="arte-fundo-section" style="display:none;">
-          <h4>🖼️ Arte de Fundo (A4)</h4>
-          <div class="form-group"><label>URL da Imagem (ex: arte-fundo.jpg)</label><input type="text" id="design-arte-url" placeholder="Cole o link da imagem aqui" oninput="updateDesignPreview()"></div>
-        </div>
-        <div class="design-section">
-          <h4>🎨 Estilo (Para Layout Tradicional)</h4>
-          <div class="style-options">
-            <button class="style-btn" data-style="classico" onclick="setStyle('classico', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#fff,#f0f0f0);border:1px solid #ccc;"></div>Clássico</button>
-            <button class="style-btn" data-style="moderno" onclick="setStyle('moderno', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#4a9eff,#6d4aff);"></div>Moderno</button>
-            <button class="style-btn" data-style="premium" onclick="setStyle('premium', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#0a0e1a,#fbbf24);"></div>Premium</button>
-            <button class="style-btn active" data-style="azul" onclick="setStyle('azul', this)"><div class="preview-mini" style="background:linear-gradient(135deg,#1e40af,#2563eb);"></div>Azul (modelo)</button>
-          </div>
-        </div>
-        <div class="design-section">
-          <h4>📱 Código</h4>
-          <div class="control-row">
-            <label class="pattern-toggle"><input type="radio" name="codigo-tipo" value="qrcode" checked onchange="setTipoCodigo('qrcode')"> QR Code (Painel Público)</label>
-            <label class="pattern-toggle"><input type="radio" name="codigo-tipo" value="barcode" onchange="setTipoCodigo('barcode')"> Código de barras</label>
-            <label class="pattern-toggle"><input type="radio" name="codigo-tipo" value="nenhum" onchange="setTipoCodigo('nenhum')"> Sem código</label>
-          </div>
-        </div>
-        <div class="design-section"><h4>💰 Valor da Cartela</h4><div class="form-group"><label>Valor (ex: R$ 10,00)</label><input type="text" id="design-valor-cartela" placeholder="Ex: R$ 10,00" oninput="updateDesignPreview()"></div></div>
-        <div class="design-section">
-          <h4>🏆 Prêmios</h4>
-          <div class="form-group"><label>1º Prêmio</label><input type="text" id="premio1" placeholder="Ex: R$ 10.000" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>2º Prêmio</label><input type="text" id="premio2" placeholder="Ex: R$ 5.000" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>3º Prêmio</label><input type="text" id="premio3" placeholder="Ex: R$ 4.000" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>4º Prêmio</label><input type="text" id="premio4" placeholder="Ex: R$ 1.000" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>5º Prêmio</label><input type="text" id="premio5" placeholder="Ex: R$ 500" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>6º Prêmio</label><input type="text" id="premio6" placeholder="Ex: R$ 500" oninput="updateDesignPreview()"></div>
-        </div>
-        <div class="design-section">
-          <h4>📅 Dados do Evento e Regras</h4>
-          <div class="form-group"><label>Nome do evento</label><input type="text" id="design-event" placeholder="Ex: BINGO DA PASCOM" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Data</label><input type="text" id="design-date" placeholder="Ex: 20/06/2026" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Horário</label><input type="text" id="design-horario" placeholder="Ex: 20:30" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Município/Local</label><input type="text" id="design-municipio" placeholder="Ex: Salão Paroquial" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Paróquia/Organização</label><input type="text" id="design-paroquia" placeholder="Ex: CRISTO RESSUSCITADO" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Regras do Bingo (Resumo)</label><textarea id="design-regras" placeholder="Ex: Proibido celular..." style="width:100%;padding:10px;border-radius:8px;background:var(--bg-card);color:var(--text);border:1px solid var(--border);" oninput="updateDesignPreview()"></textarea></div>
-          <div class="form-group"><label>Rodapé (operador)</label><input type="text" id="design-operator" placeholder="Ex: Bingo Eletrônico" oninput="updateDesignPreview()"></div>
-          <div class="form-group"><label>Telefone (rodapé)</label><input type="text" id="design-phone" placeholder="Ex: (92) 985069592" oninput="updateDesignPreview()"></div>
-        </div>
-        <div class="design-section">
-          <h4>💾 Modelos salvos</h4>
-          <div class="cards-toolbar" style="margin-bottom:10px;"><input type="text" id="modelo-nome" placeholder="Nome do modelo"><button class="action-btn small primary" onclick="salvarModelo()">💾 Salvar</button></div>
-          <div class="modelos-list" id="modelos-list"></div>
-        </div>
-        <div class="section-divider">Ações</div>
-        <div class="control-row">
-          <button class="action-btn primary" onclick="salvarDesign()">💾 Salvar</button>
-          <button class="action-btn" onclick="resetarDesign()">🔄 Restaurar</button>
-          <button class="action-btn" onclick="printCards()">🖨️ Imprimir todas / PDF</button>
-          <button class="action-btn" onclick="printTestDesign()">🧪 Teste (1 folha)</button>
-        </div>
-      </div>
-      <div class="op-col" style="max-height:calc(100vh - 190px);">
-        <div class="col-title">👁️ Preview</div>
-        <div class="card-preview-wrap"><div class="card-preview" id="card-preview"></div></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="tab-content" id="tab-controles">
-    <div class="op-body-2col">
-      <div class="op-col">
-        <div class="col-title">⚙️ Padrões de Vitória</div>
-        <div class="control-row">
-          <label class="pattern-toggle"><input type="checkbox" checked onchange="togglePattern('quina', this.checked)"> Quina</label>
-          <label class="pattern-toggle"><input type="checkbox" checked onchange="togglePattern('cheia', this.checked)"> Cartela Cheia</label>
-          <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('linha', this.checked)"> Linha Cheia</label>
-          <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('coluna', this.checked)"> Coluna Cheia</label>
-          <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('cruz', this.checked)"> Cruz</label>
-          <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('x', this.checked)"> X</label>
-          <label class="pattern-toggle"><input type="checkbox" onchange="togglePattern('cantos', this.checked)"> Cantos</label>
-        </div>
-        <div class="section-divider">🔊 Som</div>
-        <div class="control-row">
-          <label class="pattern-toggle"><input type="checkbox" id="opt-voice" checked onchange="toggleSoundOption('voice', this.checked)"> Narração</label>
-          <label class="pattern-toggle"><input type="checkbox" id="opt-beep" checked onchange="toggleSoundOption('beep', this.checked)"> Beep</label>
-          <label class="pattern-toggle"><input type="checkbox" id="opt-applause" checked onchange="toggleSoundOption('applause', this.checked)"> Vitória</label>
-        </div>
-        <div class="control-row" style="margin-top:8px;"><button class="action-btn small" onclick="testVoice()">🔊 Testar</button></div>
-        <div class="section-divider">⚡ Rodada</div>
-        <div class="control-row">
-          <button class="action-btn" onclick="resetRound()">🔄 Reiniciar</button>
-          <button class="action-btn danger" onclick="endRound()">🏁 Encerrar</button>
-        </div>
-      </div>
-      <div class="op-col">
-        <div class="col-title">☁️ Nuvem</div>
-        <div class="control-row">
-          <button class="action-btn primary" onclick="sincronizarCadastros(false)">☁️ Baixar cadastros</button>
-          <button class="action-btn" onclick="verCadastrosNuvem()">📋 Ver cadastros</button>
-          <button class="action-btn small" onclick="copiarLinkCadastro()">🔗 Copiar link de cadastro</button>
-          <button class="action-btn small" onclick="publicarEventoNuvem(false)">📡 Publicar evento no painel público</button>
-          <button class="action-btn small" onclick="publicarCartelasNuvem(false)">📡 Publicar cartelas para cadastro</button>
-        </div>
-        <div class="section-divider">🔐 Segurança</div>
-        <div class="form-group"><label>Usuário atual</label><input type="text" id="sec-current-user" value="admin" readonly style="opacity:0.7;"></div>
-        <div class="form-group"><label>Novo usuário</label><input type="text" id="sec-new-user" placeholder="Novo usuário"></div>
-        <div class="form-group"><label>Senha atual</label><input type="password" id="sec-current-pass" placeholder="Senha atual"></div>
-        <div class="form-group"><label>Nova senha</label><input type="password" id="sec-new-pass" placeholder="Mínimo 4 caracteres"></div>
-        <button class="action-btn primary" onclick="changeCredentials()">💾 Salvar</button>
-        <div class="section-divider">💾 Backup</div>
-        <div class="control-row">
-          <button class="action-btn primary" onclick="exportBackup()">💾 Exportar</button>
-          <button class="action-btn" onclick="document.getElementById('import-backup-input').click()">📂 Restaurar</button>
-          <input type="file" id="import-backup-input" accept=".json" style="display:none;" onchange="importBackup(this)">
-          <button class="action-btn" onclick="resetarIdsImportados()">🔧 Resetar importados</button>
-        </div>
-        <div class="section-divider" style="color:var(--red);">🗑️ Limpar</div>
-        <div class="control-row">
-          <button class="action-btn danger" onclick="clearSavedState()">🗑️ Apagar dados locais</button>
-          <button class="action-btn danger" onclick="limparSupabase()">☁️ Apagar nuvem</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="op-footer">
-    <div class="last-ball-badge"><span>Última bola:</span><div class="circle" id="op-last-ball">--</div></div>
-    <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
-    <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
-    <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
-    <span class="footer-version">v1.1.8</span>
-  </div>
-</div>
-
-<div id="screen-public">
-  <header class="app-header">
-    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
-      <button class="btn-back" onclick="showScreen('entry')">← Voltar</button>
-      <div class="brand">🎱 BINGOMASTER — PAINEL PÚBLICO</div>
-    </div>
-    <div class="meta">
-      <span class="version-badge">v1.1.8</span>
-      <span class="header-clock" id="pub-header-clock">--:--:--</span>
-      <span class="status-badge idle" id="pub-status-badge">⚪ Não iniciado</span>
-      <button class="btn-back" onclick="ativarAudioPublico()" id="btn-audio-public" style="font-size:0.75rem;">🔇 Som</button>
-      <button class="btn-back" onclick="toggleFullscreen()" style="font-size:0.75rem;">⛶ Tela cheia</button>
-    </div>
-  </header>
-  <div class="pub-body">
-    <div class="pub-block" id="pub-info-evento">
-      <div class="evento-nome" id="pub-evento-nome">BINGO</div>
-      <div class="evento-grid">
-        <div class="evento-item"><div class="label">Data</div><div class="value" id="pub-evento-data">—</div></div>
-        <div class="evento-item"><div class="label">Horário</div><div class="value" id="pub-evento-horario">—</div></div>
-        <div class="evento-item"><div class="label">Município</div><div class="value" id="pub-evento-municipio">—</div></div>
-        <div class="evento-item"><div class="label">Paróquia</div><div class="value" id="pub-evento-paroquia">—</div></div>
-        <div class="evento-item" id="pub-evento-valor-item" style="display:none;grid-column:1 / span 4;"><div class="label">💰 Valor da Cartela</div><div class="value" id="pub-evento-valor">—</div></div>
-      </div>
-    </div>
-
-    <div class="pub-block" id="pub-grid">
-      <div class="block-title">🎯 Grade Completa de Bolas (01–75)</div>
-      <div class="pub-balls-grid">
-        <div><div class="pub-col-header B">B</div><div id="pub-col-B" style="display:grid;gap:6px;"></div></div>
-        <div><div class="pub-col-header I">I</div><div id="pub-col-I" style="display:grid;gap:6px;"></div></div>
-        <div><div class="pub-col-header N">N</div><div id="pub-col-N" style="display:grid;gap:6px;"></div></div>
-        <div><div class="pub-col-header G">G</div><div id="pub-col-G" style="display:grid;gap:6px;"></div></div>
-        <div><div class="pub-col-header O">O</div><div id="pub-col-O" style="display:grid;gap:6px;"></div></div>
-      </div>
-      <div class="legend"><span><span class="dot gray"></span> Não saiu</span><span><span class="dot green"></span> Já saiu</span><span><span class="dot gold"></span> Última bola</span></div>
-    </div>
-
-    <div class="pub-block" id="pub-last-ball">
-      <div class="block-title">Última Bola Sorteada</div>
-      <div class="last-ball-display idle" id="pub-last-ball-display">--</div>
-      <div class="pub-stats">
-        <div class="pub-stat"><div class="value" id="pub-drawn-count">0</div><div class="label">Sorteadas</div></div>
-        <div class="pub-stat"><div class="value" id="pub-remaining-count">75</div><div class="label">Restantes</div></div>
-      </div>
-    </div>
-
-    <div class="pub-block" id="pub-winners">
-      <div class="block-title">🏆 Ganhadores da Rodada</div>
-      <div class="pub-winners-list" id="pub-winners-list"><p style="color:var(--text-dim);text-align:center;padding:12px 0;">Nenhum ganhador ainda.</p></div>
-    </div>
-
-    <div class="pub-block" id="pub-next">
-      <div class="block-title">📊 Próximos a Ganhar</div>
-      <div class="pub-next-list" id="pub-next-list"><p style="color:var(--text-dim);text-align:center;padding:10px 0;">Aguardando...</p></div>
-    </div>
-
-    <div class="pub-block" id="pub-history">
-      <div class="block-title">📜 Histórico</div>
-      <div class="pub-history-list" id="pub-history-list"><span style="color:var(--text-dim);">Nenhuma bola sorteada ainda.</span></div>
-    </div>
-  </div>
-</div>
-
-<div id="winner-screen" onclick="this.classList.remove('show')">
-  <div class="confetti" id="winner-confetti"></div>
-  <div class="winner-content">
-    <div class="winner-trophy">🏆</div>
-    <div class="winner-title">BINGO!</div>
-    <div class="winner-pattern" id="winner-pattern">QUINA</div>
-    <div class="winner-card-num" id="winner-card-num">BM-0000</div>
-    <div class="winner-info-grid">
-      <div class="winner-info-item"><div class="lbl">👤 Nome</div><div class="val" id="winner-name">—</div></div>
-      <div class="winner-info-item"><div class="lbl">📍 Cidade</div><div class="val" id="winner-city">—</div></div>
-      <div class="winner-info-item"><div class="lbl">📞 Telefone</div><div class="val" id="winner-phone">—</div></div>
-      <div class="winner-info-item"><div class="lbl">🧑‍💼 Vendedor</div><div class="val" id="winner-vendedor">—</div></div>
-    </div>
-    <div class="winner-ball-badge"><span>🎯 Bola final:</span><strong id="winner-ball">--</strong></div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="card-modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-content">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="modal-title" id="modal-card-title">BM-0000</div>
-    <div class="modal-subtitle" id="modal-card-sub">Cartela de bingo</div>
-    <div class="card-visual" id="modal-card-visual"></div>
-    <div id="modal-card-status" style="text-align:center;color:var(--text-dim);font-size:0.9rem;"></div>
-    <div class="section-divider" style="margin-top:24px;">Dados do Jogador</div>
-    <div id="modal-player-info" style="font-size:0.9rem;"></div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="gen-modal" onclick="if(event.target===this)closeGenModal()">
-  <div class="modal-content">
-    <button class="modal-close" onclick="closeGenModal()">✕</button>
-    <div class="modal-title">🎫 Gerar Cartelas</div>
-    <div class="modal-subtitle">Cartelas matematicamente únicas</div>
-    <div class="gen-presets">
-      <button class="preset-btn" onclick="setPreset(10, this)">10</button>
-      <button class="preset-btn" onclick="setPreset(50, this)">50</button>
-      <button class="preset-btn" onclick="setPreset(100, this)">100</button>
-      <button class="preset-btn" onclick="setPreset(500, this)">500</button>
-    </div>
-    <div class="gen-input-row"><input type="number" id="gen-qty" value="50" min="1" max="5000" oninput="updateGenSummary()"></div>
-    <div class="gen-summary"><span>Total:</span><strong id="gen-total">50 cartelas</strong></div>
-    <div class="gen-actions">
-      <button class="action-btn" onclick="closeGenModal()">Cancelar</button>
-      <button class="action-btn primary" onclick="doGenerateCards()">✅ Gerar</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"><div class="toast-title" id="toast-title">Notificação</div><div id="toast-msg">Mensagem</div></div>
-<div class="print-area" id="print-area"></div>
-
-<script>
-const APP_VERSION = '1.1.8';
-
-(function() {
-  const params = new URLSearchParams(window.location.search);
-  const modo = (params.get('modo') || '').toLowerCase();
-  if (modo === 'public' || modo === 'publico' || modo === 'painel' || modo === 'operador' || modo === 'pc' || modo === 'admin') return;
-  if (window.location.pathname.toLowerCase().includes('cadastro.html')) return;
-  function ehCelular() {
-    const ua = navigator.userAgent || '';
-    const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-    const telaPequenaTouch = window.innerWidth <= 820 && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
-    return mobileUA || telaPequenaTouch;
-  }
-  const path = window.location.pathname.toLowerCase();
-  const estaNaRaiz = path.endsWith('/') || path.endsWith('/index.html') || path.endsWith('index.html');
-  if (ehCelular() && estaNaRaiz) window.location.replace('./cadastro.html?v=4');
-})();
-
-const SUPABASE_URL = 'https://oqzauaykcrnzisrbsjsm.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xemF1YXlrY3JuemlzcmJzanNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAwMTkxMzUsImV4cCI6MjEwNTU5NTEzNX0.KbXCq6Cudl92z7neB34k5-L_nTmT3IXn6dcX1Sp88qE';
-const NETLIFY_DOMAIN = 'https://web-gestao.github.io/bingomaster';
-const CADASTRO_DOMAIN = 'https://web-gestao.github.io/bingomaster/cadastro.html';
-const PUBLIC_PANEL_DOMAIN = 'https://web-gestao.github.io/bingomaster/?modo=public';
-
-let infoEventoPublico = null;
-let jogadoresPublico = [];
-let modoPublicoAtivo = false;
-let publicSyncTimer = null;
-let publicWinnersSeen = null;
-let winnerScreenTimer = null;
-
-function loadCredentials() { try { const s = JSON.parse(localStorage.getItem('bm_credentials') || 'null'); if (s && s.user && s.pass) return s; } catch(e) {} return { user: 'admin', pass: 'admin123' }; }
-function saveCredentials(c) { localStorage.setItem('bm_credentials', JSON.stringify(c)); }
-let CREDENTIALS = loadCredentials();
-
-const audioSettings = { voice: true, beep: true, applause: true, rate: 1.0, pitch: 1.0, audioEnabled: false };
-function loadAudioSettings() { try { const s = JSON.parse(localStorage.getItem('bm_audio') || 'null'); if (s) Object.assign(audioSettings, s); } catch(e) {} const v = document.getElementById('opt-voice'), b = document.getElementById('opt-beep'), a = document.getElementById('opt-applause'); if (v) v.checked = audioSettings.voice; if (b) b.checked = audioSettings.beep; if (a) a.checked = audioSettings.applause; }
-function saveAudioSettings() { localStorage.setItem('bm_audio', JSON.stringify(audioSettings)); }
-function toggleSoundOption(k, e) { audioSettings[k] = e; saveAudioSettings(); }
-function enableAudio() { audioSettings.audioEnabled = true; try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(''); u.volume = 0; speechSynthesis.speak(u); } } catch(e) {} }
-
-const NUMEROS_PT = { 1:'um',2:'dois',3:'três',4:'quatro',5:'cinco',6:'seis',7:'sete',8:'oito',9:'nove',10:'dez',11:'onze',12:'doze',13:'treze',14:'quatorze',15:'quinze',16:'dezesseis',17:'dezessete',18:'dezoito',19:'dezenove',20:'vinte',30:'trinta',40:'quarenta',50:'cinquenta',60:'sessenta',70:'setenta' };
-function numeroParaTexto(n) { if (n <= 20) return NUMEROS_PT[n]; const d = Math.floor(n/10)*10, u = n%10; if (u===0) return NUMEROS_PT[d]; return NUMEROS_PT[d] + ' e ' + NUMEROS_PT[u]; }
-const LETRA_PT = { B:'bê', I:'i', N:'ene', G:'gê', O:'ó' };
-function speakBall(letter, num) { if (!audioSettings.audioEnabled || !audioSettings.voice) return; if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Bola ' + (LETRA_PT[letter] || letter) + ', ' + numeroParaTexto(num)); u.lang = 'pt-BR'; u.rate = audioSettings.rate; u.pitch = audioSettings.pitch; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('pt')); if (v) u.voice = v; speechSynthesis.speak(u); } catch(e) {} }
-function speakText(t) { if (!audioSettings.audioEnabled || !audioSettings.voice) return; if (!('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; u.rate = audioSettings.rate; u.pitch = audioSettings.pitch; speechSynthesis.speak(u); } catch(e) {} }
-function testVoice() { enableAudio(); speakText('Teste de narração. Bola bê, três.'); }
-
-let audioCtx = null;
-function ensureAudioCtx() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; }
-function playBeep(freq, duration) { freq = freq || 880; duration = duration || 0.12; if (!audioSettings.audioEnabled || !audioSettings.beep) return; const ctx = ensureAudioCtx(); if (!ctx) return; const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'sine'; osc.frequency.value = freq; gain.gain.setValueAtTime(0.15, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration); }
-function playWinnerSound() { if (!audioSettings.audioEnabled || !audioSettings.applause) return; const ctx = ensureAudioCtx(); if (!ctx) return; [523.25, 659.25, 783.99, 1046.50].forEach(function(f, i) { const osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = 'triangle'; osc.frequency.value = f; const t = ctx.currentTime + i * 0.15; gain.gain.setValueAtTime(0.001, t); gain.gain.exponentialRampToValueAtTime(0.2, t + 0.02); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35); osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + 0.4); }); }
-function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function() {}); else document.exitFullscreen(); }
-
-const TZ_AMAZONAS = 'America/Manaus';
-let networkOffset = 0;
-async function syncNetworkTime(show) { if (!navigator.onLine) { if (show) showToast('📴 Offline', 'Usando hora local.'); return; } try { const ctrl = new AbortController(); const to = setTimeout(function() { ctrl.abort(); }, 4000); const res = await fetch('https://worldtimeapi.org/api/timezone/America/Manaus', { signal: ctrl.signal }); clearTimeout(to); if (res.ok) { const d = await res.json(); networkOffset = new Date(d.datetime).getTime() - Date.now(); if (show) showToast('🕒 Hora sincronizada', 'OK'); } } catch(e) { if (show) showToast('⚠️ Sem rede', 'Usando hora local.'); } }
-function nowAmazon() { return new Date(Date.now() + networkOffset); }
-function formatAmazonTime(d) { return d.toLocaleTimeString('pt-BR', { timeZone: TZ_AMAZONAS, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
-setInterval(function() { const n = nowAmazon(); const t = formatAmazonTime(n); ['op-header-clock','pub-header-clock','op-footer-clock'].forEach(function(id) { const el = document.getElementById(id); if (el) el.textContent = t + ' (AM)'; }); }, 1000);
-syncNetworkTime(false); setInterval(function() { syncNetworkTime(false); }, 15 * 60 * 1000);
-
-const COLUNAS = { B: { min: 1, max: 15 }, I: { min: 16, max: 30 }, N: { min: 31, max: 45 }, G: { min: 46, max: 60 }, O: { min: 61, max: 75 } };
-const state = { user: null, drawn: [], drawnSet: new Set(), patterns: { quina: true, cheia: true, linha: false, coluna: false, cruz: false, x: false, cantos: false }, winners: [], cards: [], nextCardNumber: 1, roundStatus: 'idle' };
-
-/* ============ GERADOR DETERMINÍSTICO E CORREÇÃO DE CARTELAS ============ */
-function gerarCartelaDeterministica(seed) {
-  let s = (Math.abs(parseInt(seed, 10) || 1) * 9301 + 49297) % 233280;
-  function rand(min, max) {
-    s = (s * 9301 + 49297) % 233280;
-    return min + Math.floor((s / 233280) * (max - min + 1));
-  }
-  function gerarColuna(min, max) {
-    const arr = [];
-    let tentativas = 0;
-    while (arr.length < 5 && tentativas < 500) {
-      tentativas++;
-      const n = rand(min, max);
-      if (!arr.includes(n)) arr.push(n);
-    }
-    while (arr.length < 5) {
-      const n = min + Math.floor(Math.random() * (max - min + 1));
-      if (!arr.includes(n)) arr.push(n);
-    }
-    return arr;
-  }
-  const nCol = gerarColuna(31, 45);
-  return { B: gerarColuna(1, 15), I: gerarColuna(16, 30), N: [nCol[0], nCol[1], 'FREE', nCol[2], nCol[3]], G: gerarColuna(46, 60), O: gerarColuna(61, 75) };
-}
-
-function getCardNumber(card) {
-  if (card && card.number !== undefined && card.number !== null && !isNaN(parseInt(card.number, 10))) return parseInt(card.number, 10);
-  const m = String((card && card.id) || '').match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : 1;
-}
-
-function garantirGradeCartela(card) {
-  if (!card) return card;
-  const num = getCardNumber(card);
-  card.number = num;
-  if (!card.id) card.id = 'BM-' + String(num).padStart(4, '0');
-  const invalida = !card.B || !Array.isArray(card.B) || card.B.length < 5 ||
-                   !card.I || !Array.isArray(card.I) || card.I.length < 5 ||
-                   !card.N || !Array.isArray(card.N) || card.N.length < 5 ||
-                   !card.G || !Array.isArray(card.G) || card.G.length < 5 ||
-                   !card.O || !Array.isArray(card.O) || card.O.length < 5;
-  if (invalida) {
-    const g = gerarCartelaDeterministica(num);
-    card.B = g.B; card.I = g.I; card.N = g.N; card.G = g.G; card.O = g.O;
-  }
-  return card;
-}
-
-const STORAGE_KEY = 'bm_state_v1';
-function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ drawn: state.drawn, drawnSet: Array.from(state.drawnSet), winners: state.winners, cards: state.cards, nextCardNumber: state.nextCardNumber, roundStatus: state.roundStatus, patterns: state.patterns, savedAt: Date.now() })); } catch(e) {} }
-function loadState() {
-  try {
-    const r = localStorage.getItem(STORAGE_KEY);
-    if (!r) return false;
-    const s = JSON.parse(r);
-    state.drawn = s.drawn || [];
-    state.drawnSet = new Set(s.drawnSet || []);
-    state.winners = s.winners || [];
-    state.cards = Array.isArray(s.cards) ? s.cards : [];
-    state.cards.forEach(garantirGradeCartela);
-    state.nextCardNumber = (s.nextCardNumber && !isNaN(parseInt(s.nextCardNumber,10))) ? parseInt(s.nextCardNumber,10) : (state.cards.length ? Math.max.apply(null, state.cards.map(getCardNumber)) + 1 : 1);
-    state.roundStatus = s.roundStatus || 'idle';
-    if (s.patterns) state.patterns = Object.assign({}, state.patterns, s.patterns);
-    if (state.roundStatus === 'running' && state.drawn.length === 0 && state.winners.length === 0) {
-      state.roundStatus = 'idle';
-      saveState();
-    }
-    return true;
-  } catch(e) { return false; }
-}
-
-const DESIGN_KEY = 'bm_card_design';
-const MODELOS_KEY = 'bm_card_modelos';
-const DEFAULT_DESIGN = { layout: 'eletronico', perFolha: 4, estilo: 'azul', evento: 'BINGO DA PASCOM', data: '', horario: '', municipio: '', paroquia: '', valorCartela: '', premio1: '', premio2: '', premio3: '', premio4: '', premio5: '', premio6: '', regras: '', operator: 'Bingo Eletrônico', phone: '', tipoCodigo: 'qrcode', arteFundoUrl: '', colors: { bg: '#ffffff', head: '#1e40af', headText: '#ffffff', num: '#000000', border: '#000000' } };
-let cardDesign = JSON.parse(JSON.stringify(DEFAULT_DESIGN));
-
-function loadDesign() { try { const saved = JSON.parse(localStorage.getItem(DESIGN_KEY) || 'null'); if (saved) { cardDesign = Object.assign({}, DEFAULT_DESIGN, saved); cardDesign.colors = Object.assign({}, DEFAULT_DESIGN.colors, saved.colors || {}); } } catch(e) {} }
-function saveDesign() { try { localStorage.setItem(DESIGN_KEY, JSON.stringify(cardDesign)); } catch(e) {} }
-
-function aplicarDesignNaUI() {
-  document.querySelectorAll('.style-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.style === cardDesign.estilo); });
-  document.querySelectorAll('input[name="layout-tipo"]').forEach(function(r) { r.checked = r.value === cardDesign.layout; });
-  document.querySelectorAll('input[name="codigo-tipo"]').forEach(function(r) { r.checked = r.value === cardDesign.tipoCodigo; });
-  const setVal = function(id, val) { const el = document.getElementById(id); if (el) el.value = val || ''; };
-  setVal('design-event', cardDesign.evento); setVal('design-date', cardDesign.data); setVal('design-horario', cardDesign.horario); setVal('design-municipio', cardDesign.municipio); setVal('design-paroquia', cardDesign.paroquia); setVal('design-valor-cartela', cardDesign.valorCartela); setVal('design-operator', cardDesign.operator); setVal('design-phone', cardDesign.phone); setVal('design-regras', cardDesign.regras);
-  setVal('premio1', cardDesign.premio1); setVal('premio2', cardDesign.premio2); setVal('premio3', cardDesign.premio3); setVal('premio4', cardDesign.premio4); setVal('premio5', cardDesign.premio5); setVal('premio6', cardDesign.premio6); setVal('design-arte-url', cardDesign.arteFundoUrl);
-  const arteSection = document.getElementById('arte-fundo-section'); if (arteSection) arteSection.style.display = (cardDesign.layout === 'matriz_premios' || cardDesign.layout === 'tres_cartelas_arte') ? 'block' : 'none';
-  updateDesignPreview(); renderModelos();
-}
-function setLayout(tipo) { cardDesign.layout = tipo; saveDesign(); aplicarDesignNaUI(); updateDesignPreview(); }
-function setStyle(estilo, btn) { cardDesign.estilo = estilo; document.querySelectorAll('.style-btn').forEach(function(b) { b.classList.remove('active'); }); if (btn) btn.classList.add('active'); if (estilo === 'classico') cardDesign.colors = { bg: '#ffffff', head: '#000000', headText: '#ffffff', num: '#000000', border: '#000000' }; else if (estilo === 'moderno') cardDesign.colors = { bg: '#ffffff', head: '#4a9eff', headText: '#ffffff', num: '#1a1a1a', border: '#4a9eff' }; else if (estilo === 'premium') cardDesign.colors = { bg: '#0a0e1a', head: '#fbbf24', headText: '#1a1a1a', num: '#ffffff', border: '#fbbf24' }; else if (estilo === 'azul') cardDesign.colors = { bg: '#ffffff', head: '#1e40af', headText: '#ffffff', num: '#000000', border: '#000000' }; updateDesignPreview(); }
-function setTipoCodigo(t) { cardDesign.tipoCodigo = t; saveDesign(); updateDesignPreview(); }
-function updateDesignPreview() { const ids = ['design-event','design-date','design-horario','design-municipio','design-paroquia','design-valor-cartela','design-operator','design-phone','premio1','premio2','premio3','premio4','premio5','premio6','design-arte-url','design-regras']; const keys = ['evento','data','horario','municipio','paroquia','valorCartela','operator','phone','premio1','premio2','premio3','premio4','premio5','premio6','arteFundoUrl','regras']; ids.forEach(function(id, i) { const el = document.getElementById(id); if (el) cardDesign[keys[i]] = el.value || ''; }); renderPreview(); }
-
-/* ============ QR CODE -> SOMENTE PAINEL PÚBLICO ============ */
-function gerarLinkCodigo(idCartela) {
-  return PUBLIC_PANEL_DOMAIN;
-}
-function urlQRCode(texto, tamanho) { tamanho = tamanho || 200; return 'https://api.qrserver.com/v1/create-qr-code/?size=' + tamanho + 'x' + tamanho + '&data=' + encodeURIComponent(texto) + '&bgcolor=ffffff&color=000000&margin=1&format=png'; }
-
-/* ============ INFO EVENTO PÚBLICO ============ */
-function atualizarInfoEventoPublico() {
-  const info = infoEventoPublico || { evento: cardDesign.evento, data: cardDesign.data, horario: cardDesign.horario, municipio: cardDesign.municipio, paroquia: cardDesign.paroquia, valorCartela: cardDesign.valorCartela };
-  const elBlock = document.getElementById('pub-info-evento');
-  if (!elBlock) return;
-  const hasAny = info && (info.evento || info.data || info.horario || info.municipio || info.paroquia || info.valorCartela);
-  if (!hasAny) { elBlock.classList.remove('show'); return; }
-  elBlock.classList.add('show');
-  const set = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v || '—'; };
-  set('pub-evento-nome', info.evento || 'BINGO');
-  set('pub-evento-data', info.data);
-  set('pub-evento-horario', info.horario);
-  set('pub-evento-municipio', info.municipio);
-  set('pub-evento-paroquia', info.paroquia);
-  const valItem = document.getElementById('pub-evento-valor-item');
-  const valEl = document.getElementById('pub-evento-valor');
-  if (info.valorCartela) { if (valItem) valItem.style.display = ''; if (valEl) valEl.textContent = info.valorCartela; }
-  else { if (valItem) valItem.style.display = 'none'; }
-}
-
-/* ============ CREDENCIAIS NA NUVEM ============ */
-async function obterCredenciaisNuvem() {
-  try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais&select=valor', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    if (!res.ok) return null;
-    const rows = await res.json();
-    if (Array.isArray(rows) && rows[0] && rows[0].valor && rows[0].valor.user && rows[0].valor.pass) return rows[0].valor;
-    return null;
-  } catch(e) { return null; }
-}
-
-async function publicarCredenciaisNuvem(silencioso, novaVersao) {
-  try {
-    let atual = await obterCredenciaisNuvem();
-    let authVersion = (atual && atual.authVersion) ? String(atual.authVersion) : '1';
-    if (novaVersao) authVersion = String(Date.now());
-    const dados = { user: CREDENTIALS.user, pass: CREDENTIALS.pass, authVersion: authVersion };
-    const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json();
-    const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'credenciais', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    }
-    if (!silencioso) showToast('🔐 Credenciais sincronizadas', 'Login do celular atualizado.');
-    return true;
-  } catch(e) { console.error('Erro ao publicar credenciais:', e); return false; }
-}
-
-async function invalidarSessaoCelular() {
-  try {
-    const atual = await obterCredenciaisNuvem();
-    const dados = { user: CREDENTIALS.user, pass: CREDENTIALS.pass, authVersion: String(Date.now()) };
-    if (atual) {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.credenciais', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'credenciais', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    }
-  } catch(e) { console.warn('Erro ao invalidar sessão do celular:', e); }
-}
-
-async function publicarEventoNuvem(silencioso) {
-  try {
-    const dados = { evento: cardDesign.evento || '', data: cardDesign.data || '', horario: cardDesign.horario || '', municipio: cardDesign.municipio || '', paroquia: cardDesign.paroquia || '', valorCartela: cardDesign.valorCartela || '' };
-    infoEventoPublico = dados;
-    const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'info_evento', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    if (document.getElementById('screen-public').style.display === 'flex') renderPublic();
-    if (!silencioso) showToast('📡 Publicado!', 'Painel público mostrará os dados.');
-    return true;
-  } catch(e) { console.error('Erro ao publicar evento:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar.'); return false; }
-}
-
-async function publicarEstadoNuvem(silencioso) {
-  try {
-    const dados = { drawn: state.drawn, drawnSet: Array.from(state.drawnSet), winners: state.winners, roundStatus: state.roundStatus, patterns: state.patterns };
-    const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.estado_atual&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.estado_atual', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'estado_atual', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    return true;
-  } catch(e) { console.error('Erro ao publicar estado:', e); return false; }
-}
-
-async function publicarJogadoresNuvem(silencioso) {
-  try {
-    const jogadores = state.cards.filter(function(c) { return c.sold && c.player && c.player.name; }).map(function(c) { return { id: c.id, name: c.player.name || '', city: c.player.city || '', phone: c.player.phone || '', vendedor: c.player.vendedor || '' }; });
-    const dados = { jogadores: jogadores };
-    const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'jogadores', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    if (!silencioso) showToast('☁️ Jogadores atualizados', jogadores.length + ' jogador(es) publicado(s) na nuvem.');
-    return true;
-  } catch(e) { console.error('Erro ao publicar jogadores:', e); return false; }
-}
-
-async function publicarCartelasNuvem(silencioso) {
-  try {
-    state.cards.forEach(garantirGradeCartela);
-    const cartelas = state.cards.map(function(c) { return { id: c.id, number: getCardNumber(c), B: c.B, I: c.I, N: c.N, G: c.G, O: c.O }; });
-    const dados = { cartelas: cartelas };
-    const checkRes = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.cartelas&select=id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    const existentes = await checkRes.json(); const existe = Array.isArray(existentes) && existentes.length > 0;
-    if (existe) await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.cartelas', { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ valor: dados, atualizado_em: new Date().toISOString() }) });
-    else await fetch(SUPABASE_URL + '/rest/v1/estado_bingo', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify([{ chave: 'cartelas', valor: dados, atualizado_em: new Date().toISOString() }]) });
-    if (!silencioso) { showToast('📡 Cartelas atualizadas', cartelas.length + ' cartela(s) publicada(s) na nuvem para cadastro.'); }
-    return true;
-  } catch(e) { console.error('Erro ao publicar cartelas:', e); if (!silencioso) showToast('❌ Erro', 'Não foi possível publicar as cartelas.'); return false; }
-}
-
-/* ============ SINCRONIZAR CADASTROS ============ */
-async function sincronizarCadastros(silencioso) {
-  try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const lista = await res.json();
-
-    let jogadoresNuvem = [];
-    try {
-      const rj = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.jogadores&select=valor', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-      const j = await rj.json();
-      if (Array.isArray(j) && j[0] && j[0].valor && Array.isArray(j[0].valor.jogadores)) jogadoresNuvem = j[0].valor.jogadores;
-    } catch(e) {}
-
-    const mapa = {};
-    (Array.isArray(lista) ? lista : []).forEach(reg => {
-      if (reg && reg.cartela_id) mapa[String(reg.cartela_id).toUpperCase()] = { nome: reg.nome, cidade: reg.cidade, telefone: reg.telefone, vendedor: reg.vendedor };
-    });
-    jogadoresNuvem.forEach(j => {
-      if (j && j.id) {
-        const k = String(j.id).toUpperCase();
-        if (!mapa[k]) mapa[k] = { nome: j.name, cidade: j.city, telefone: j.phone, vendedor: j.vendedor };
-      }
-    });
-
-    const chaves = Object.keys(mapa);
-    if (chaves.length === 0) {
-      renderAll();
-      if (!silencioso) showToast('☁️ Nuvem atualizada', '0 cadastro(s) na nuvem — ' + state.cards.length + ' cartela(s) local(is).');
-      return 0;
-    }
-
-    let atualizados = 0;
-    let criadas = 0;
-    chaves.forEach(cid => {
-      const dados = mapa[cid];
-      let card = state.cards.find(c => (c.id || '').toUpperCase() === cid);
-      if (!card) {
-        const num = parseInt(cid.replace(/^BM[-\s]?/i, ''), 10) || state.nextCardNumber;
-        card = { id: 'BM-' + String(num).padStart(4, '0'), number: num, sold: true, player: { name: dados.nome || '', city: dados.cidade || '', phone: dados.telefone || '', vendedor: dados.vendedor || '' } };
-        garantirGradeCartela(card);
-        state.cards.push(card);
-        if (num >= state.nextCardNumber) state.nextCardNumber = num + 1;
-        atualizados++;
-        criadas++;
-        return;
-      }
-      garantirGradeCartela(card);
-      if (!card.sold || !card.player || !card.player.name) {
-        card.sold = true;
-        card.player = { name: dados.nome || '', city: dados.cidade || '', phone: dados.telefone || '', vendedor: dados.vendedor || '' };
-        atualizados++;
-      }
-    });
-
-    saveState();
-    renderAll();
-    if (criadas > 0) publicarCartelasNuvem(true);
-    if (!silencioso) showToast('☁️ Nuvem atualizada', chaves.length + ' cartela(s) na nuvem — ' + atualizados + ' atualizada(s) agora.');
-    return atualizados;
-  } catch (err) {
-    console.error('Erro ao sincronizar cadastros:', err);
-    if (!silencioso) showToast('❌ Erro', 'Não foi possível baixar os cadastros.');
-    return 0;
-  }
-}
-
-/* ============ LIMPAR NUVEM ============ */
-async function limparSupabase() {
-  if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem e zerar a rodada atual?\n\nAs cartelas geradas continuarão disponíveis para novos cadastros.\nO login no celular será solicitado novamente no próximo bingo.')) return;
-  showToast('🗑️ Limpando...', 'Apagando registros na nuvem...');
-  try {
-    let apagadosCad = 0;
-
-    const resList = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=*', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-    if (resList.ok) {
-      const lista = await resList.json();
-      if (Array.isArray(lista) && lista.length > 0) {
-        for (const reg of lista) {
-          let filtro = null;
-          if (reg.cartela_id) filtro = 'cartela_id=eq.' + encodeURIComponent(reg.cartela_id);
-          else if (reg.id !== undefined && reg.id !== null) filtro = 'id=eq.' + encodeURIComponent(reg.id);
-          if (!filtro) continue;
-          const r = await fetch(SUPABASE_URL + '/rest/v1/cadastros?' + filtro, { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
-          if (r.ok) apagadosCad++;
-        }
-      }
-      const chk = await fetch(SUPABASE_URL + '/rest/v1/cadastros?select=cartela_id', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
-      if (chk.ok) {
-        const sobra = await chk.json();
-        if (Array.isArray(sobra) && sobra.length > 0) {
-          const rFallback = await fetch(SUPABASE_URL + '/rest/v1/cadastros', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
-          if (rFallback.ok) apagadosCad += sobra.length;
-        }
-      }
-    } else {
-      await fetch(SUPABASE_URL + '/rest/v1/cadastros', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
-    }
-
-  <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a0e1a">
 <title>BingoMaster — Operador v1.1.9</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
 <script>
-/* ============ MODO PÚBLICO ANTECIPADO (QR CODE) ============ */
 (function() {
   try {
     var p = new URLSearchParams(window.location.search);
@@ -1365,25 +281,25 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
   .pub-history-list { max-height: 46px; overflow-y: auto; }
   .entry-cards { flex-direction: column; align-items: center; } .style-options { grid-template-columns: repeat(2, 1fr); } #pub-info-evento .evento-grid { grid-template-columns: repeat(2, 1fr); }
 }
-#winner-screen { display: none; position: fixed; inset: 0; z-index: 99999; background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 70%); align-items: center; justify-content: center; padding: 40px; animation: winnerIn 0.6s ease-out; cursor: pointer; }
+#winner-screen { display: none; position: fixed; inset: 0; z-index: 99999; background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 70%); align-items: center; justify-content: center; padding: 40px; animation: winnerIn 0.6s ease-out; cursor: pointer; overflow-y: auto; }
 #winner-screen.show { display: flex; }
 @keyframes winnerIn { from { opacity: 0; transform: scale(1.1); } to { opacity: 1; transform: scale(1); } }
 #winner-screen .confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 #winner-screen .confetti span { position: absolute; top: -20px; font-size: 2rem; animation: confettiFall linear infinite; }
 @keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); } }
-.winner-content { position: relative; background: linear-gradient(145deg, #1c2540, #131a2b); border: 4px solid var(--gold); border-radius: 32px; padding: 50px 60px; max-width: 900px; width: 100%; text-align: center; box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); animation: winnerPulse 1.5s ease-in-out infinite; }
+.winner-content { position: relative; background: linear-gradient(145deg, #1c2540, #131a2b); border: 4px solid var(--gold); border-radius: 32px; padding: 40px 50px; max-width: 900px; width: 100%; text-align: center; box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); animation: winnerPulse 1.5s ease-in-out infinite; max-height: 92vh; overflow-y: auto; }
 @keyframes winnerPulse { 0%, 100% { box-shadow: 0 0 80px var(--gold-glow), 0 30px 80px rgba(0,0,0,0.6); } 50% { box-shadow: 0 0 120px var(--gold), 0 30px 80px rgba(0,0,0,0.6); } }
-.winner-trophy { font-size: 6rem; margin-bottom: 10px; animation: bounce 1s infinite; }
+.winner-trophy { font-size: 5rem; margin-bottom: 6px; animation: bounce 1s infinite; }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-.winner-title { font-size: 4rem; font-weight: 900; letter-spacing: 6px; background: linear-gradient(135deg, var(--gold), #fde68a, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; text-shadow: 0 0 40px var(--gold-glow); }
-.winner-pattern { font-size: 1.6rem; color: var(--gold); font-weight: 800; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 30px; }
-.winner-card-num { display: inline-block; background: var(--gold); color: #1a1a1a; font-size: 2rem; font-weight: 900; padding: 10px 30px; border-radius: 16px; margin-bottom: 30px; letter-spacing: 3px; }
-.winner-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; text-align: left; }
-.winner-info-item { background: rgba(255,255,255,0.05); border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 12px; }
-.winner-info-item .lbl { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); font-weight: 700; margin-bottom: 4px; }
-.winner-info-item .val { font-size: 1.3rem; font-weight: 800; color: var(--text); word-break: break-word; }
-.winner-ball-badge { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; background: var(--green); color: white; padding: 10px 24px; border-radius: 30px; font-weight: 800; font-size: 1.2rem; }
-@media (max-width: 700px) { .winner-content { padding: 30px 24px; } .winner-title { font-size: 2.4rem; letter-spacing: 3px; } .winner-trophy { font-size: 4rem; } .winner-info-grid { grid-template-columns: 1fr; } .winner-info-item .val { font-size: 1.1rem; } }
+.winner-title { font-size: 3.4rem; font-weight: 900; letter-spacing: 6px; background: linear-gradient(135deg, var(--gold), #fde68a, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; text-shadow: 0 0 40px var(--gold-glow); }
+.winner-pattern { font-size: 1.4rem; color: var(--gold); font-weight: 800; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px; }
+.winner-card-num { display: inline-block; background: var(--gold); color: #1a1a1a; font-size: 1.7rem; font-weight: 900; padding: 8px 24px; border-radius: 14px; margin-bottom: 12px; letter-spacing: 3px; }
+.winner-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; text-align: left; }
+.winner-info-item { background: rgba(255,255,255,0.05); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 12px; }
+.winner-info-item .lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dim); font-weight: 700; margin-bottom: 3px; }
+.winner-info-item .val { font-size: 1.1rem; font-weight: 800; color: var(--text); word-break: break-word; }
+.winner-ball-badge { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; background: var(--green); color: white; padding: 8px 20px; border-radius: 30px; font-weight: 800; font-size: 1.05rem; }
+@media (max-width: 700px) { .winner-content { padding: 24px 18px; } .winner-title { font-size: 2rem; letter-spacing: 3px; } .winner-trophy { font-size: 3.2rem; } .winner-info-grid { grid-template-columns: 1fr; } .winner-info-item .val { font-size: 1rem; } .winner-pattern { font-size: 1.1rem; } .winner-card-num { font-size: 1.3rem; padding: 6px 18px; } }
 </style>
 </head>
 <body>
@@ -1718,6 +634,7 @@ html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !im
     <div class="winner-title">BINGO!</div>
     <div class="winner-pattern" id="winner-pattern">QUINA</div>
     <div class="winner-card-num" id="winner-card-num">BM-0000</div>
+    <div id="winner-card-grid" style="margin: 16px auto; max-width: 460px;"></div>
     <div class="winner-info-grid">
       <div class="winner-info-item"><div class="lbl">👤 Nome</div><div class="val" id="winner-name">—</div></div>
       <div class="winner-info-item"><div class="lbl">📍 Cidade</div><div class="val" id="winner-city">—</div></div>
@@ -1879,7 +796,6 @@ function garantirGradeCartela(card) {
 const STORAGE_KEY = 'bm_state_v1';
 function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ drawn: state.drawn, drawnSet: Array.from(state.drawnSet), winners: state.winners, cards: state.cards, nextCardNumber: state.nextCardNumber, roundStatus: state.roundStatus, patterns: state.patterns, savedAt: Date.now() })); } catch(e) {} }
 
-/* v1.1.9 — loadState com try/catch individual por cartela (uma malformada não derruba o carregamento) */
 function loadState() {
   try {
     const r = localStorage.getItem(STORAGE_KEY);
@@ -1893,6 +809,8 @@ function loadState() {
     state.cards.forEach(function(card, idx) {
       try {
         garantirGradeCartela(card);
+        /* v1.2.0 — garante campo binged como boolean em cartelas antigas */
+        if (card.binged === undefined) card.binged = false;
       } catch (e) {
         console.warn('[BM] Cartela malformada ignorada no loadState, índice ' + idx + ':', e);
       }
@@ -2095,7 +1013,7 @@ async function sincronizarCadastros(silencioso) {
       let card = state.cards.find(c => (c.id || '').toUpperCase() === cid);
       if (!card) {
         const num = parseInt(cid.replace(/^BM[-\s]?/i, ''), 10) || state.nextCardNumber;
-        card = { id: 'BM-' + String(num).padStart(4, '0'), number: num, sold: true, player: { name: dados.nome || '', city: dados.cidade || '', phone: dados.telefone || '', vendedor: dados.vendedor || '' } };
+        card = { id: 'BM-' + String(num).padStart(4, '0'), number: num, sold: true, binged: false, player: { name: dados.nome || '', city: dados.cidade || '', phone: dados.telefone || '', vendedor: dados.vendedor || '' } };
         garantirGradeCartela(card);
         state.cards.push(card);
         if (num >= state.nextCardNumber) state.nextCardNumber = num + 1;
@@ -2123,12 +1041,7 @@ async function sincronizarCadastros(silencioso) {
   }
 }
 
-/* ============ LIMPAR NUVEM (v1.1.9 — CORRIGIDO) ============ */
-/* Correções aplicadas:
-   1) Apaga também a chave 'cartelas' do Supabase (o original não apagava — celular continuava vendo)
-   2) Zera state.cards = [] e nextCardNumber = 1 localmente
-   3) NÃO republica as cartelas após apagar (linha removida)
-   4) Renders explícitos após limpar */
+/* ============ LIMPAR NUVEM ============ */
 async function limparSupabase() {
   if (!confirm('Apagar TODOS os cadastros/jogadores da nuvem, cartelas publicadas e zerar a rodada atual?\n\nAs cartelas locais também serão apagadas — será necessário gerar novamente.\nO login no celular será solicitado novamente no próximo bingo.')) return;
   showToast('🗑️ Limpando...', 'Apagando registros na nuvem...');
@@ -2160,12 +1073,10 @@ async function limparSupabase() {
       await fetch(SUPABASE_URL + '/rest/v1/cadastros', { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
     }
 
-    /* v1.1.9 — inclui 'cartelas' (bug: celular continuava vendo cartelas após apagar) */
     for (const chave of ['jogadores', 'estado_atual', 'cartelas']) {
       await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.' + chave, { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Prefer': 'return=minimal' } });
     }
 
-    /* v1.1.9 — zera estado local COMPLETO (cartelas e contador) */
     state.cards = [];
     state.nextCardNumber = 1;
     state.drawn = [];
@@ -2544,8 +1455,32 @@ function deletarModelo(i) { const m = carregarModelos(); if (!m[i]) return; if (
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function showToast(title, msg) { const t = document.getElementById('toast'); if (!t) return; document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4000); }
-function doLogin() { const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value; const err = document.getElementById('login-error'); if (u === CREDENTIALS.user && p === CREDENTIALS.pass) { state.user = u; document.getElementById('op-user').textContent = u; enableAudio(); showScreen('entry'); err.textContent = ''; } else { err.textContent = '❌ Usuário ou senha inválidos.'; } }
-function logout() { state.user = null; document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; showScreen('login'); }
+
+/* ============ v1.2.0 — Login com persistência ============ */
+/* Ao recarregar a página, se o usuário estava logado, entra direto no operator
+   e sincroniza os dados da nuvem. Sair = limpa a flag. */
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  if (u === CREDENTIALS.user && p === CREDENTIALS.pass) {
+    state.user = u;
+    try { localStorage.setItem('bm_logged_user', u); } catch(e) {}
+    document.getElementById('op-user').textContent = u;
+    enableAudio();
+    err.textContent = '';
+    showScreen('operator');
+  } else {
+    err.textContent = '❌ Usuário ou senha inválidos.';
+  }
+}
+
+function logout() {
+  state.user = null;
+  try { localStorage.removeItem('bm_logged_user'); } catch(e) {}
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  showScreen('login');
+}
 
 function showScreen(s) {
   document.getElementById('screen-login').style.display = s === 'login' ? 'flex' : 'none';
@@ -2574,10 +1509,21 @@ function renderAll() {
   safeCall(renderPublic);
 }
 
-/* ============ v1.1.9 — AS 3 FUNÇÕES QUE FALTAVAM NO ARQUIVO ============ */
-/* Sem estas funções, renderAll() lançava ReferenceError em safeCall(renderStats)
-   e abortava a inicialização inteira. Era a causa dos stats em 0, das cartelas
-   não aparecerem em "Cartelas" e dos jogadores não aparecerem em "Jogadores". */
+/* ============ v1.2.0 — HELPERS DE GANHADOR VÁLIDO ============ */
+/* Retorna só os winners cuja cartela existe, está vendida e tem nome do jogador.
+   Corrige o bug do celular mostrar cartela não cadastrada como bingada. */
+function isValidWinner(w) {
+  if (!w) return false;
+  const cid = String(w.id || w.cardId || '').toUpperCase();
+  if (!cid) return false;
+  const card = (state.cards || []).find(function(c) { return String(c.id || '').toUpperCase() === cid; });
+  if (!card) return false;
+  if (!card.sold || !card.player || !card.player.name) return false;
+  return true;
+}
+function getValidWinners() {
+  return (state.winners || []).filter(isValidWinner);
+}
 
 function renderStats() {
   const total = (state.cards || []).length;
@@ -2593,7 +1539,7 @@ function renderStats() {
   set('op-drawn-count', drawn);
   set('op-remaining-count', remaining);
   set('op-drawn-footer', drawn);
-  set('op-winners-footer', (state.winners || []).length);
+  set('op-winners-footer', getValidWinners().length);
 
   const lb = document.getElementById('op-last-ball');
   if (lb) {
@@ -2606,6 +1552,25 @@ function renderStats() {
     const st = state.roundStatus;
     badge.className = 'status-badge ' + (st === 'running' ? 'running' : st === 'ended' ? 'ended' : 'idle');
     badge.textContent = st === 'running' ? '🟢 Em andamento' : st === 'ended' ? '⚪ Encerrado' : '⚪ Não iniciado';
+  }
+
+  /* v1.2.0 — CORRIGE BUG DO BOTÃO ENCERRAR BLOQUEADO */
+  const btnStart = document.getElementById('btn-start');
+  const btnEnd = document.getElementById('btn-end');
+  if (btnStart) btnStart.disabled = (state.roundStatus === 'running');
+  if (btnEnd) btnEnd.disabled = (state.roundStatus !== 'running');
+
+  /* v1.2.0 — Força versão 1.1.9 em todos os lugares (fallback contra cache) */
+  if (!window._bmVersionFixed) {
+    window._bmVersionFixed = true;
+    try {
+      if (document.title.indexOf('1.1.8') !== -1) document.title = document.title.replace(/1\.1\.8/g, '1.1.9');
+      document.querySelectorAll('.version-badge').forEach(function(el) { if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.1.9'; });
+      document.querySelectorAll('.footer-version').forEach(function(el) { if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.1.9'; });
+      document.querySelectorAll('.login-sub span').forEach(function(el) {
+        if (el.textContent.indexOf('1.1.8') !== -1) el.textContent = 'v1.1.9';
+      });
+    } catch(e) {}
   }
 }
 
@@ -2635,7 +1600,7 @@ function renderCardsList() {
   }
 
   const winnersIds = {};
-  (state.winners || []).forEach(function(w) { if (w && w.id) winnersIds[String(w.id).toUpperCase()] = true; });
+  getValidWinners().forEach(function(w) { if (w && w.id) winnersIds[String(w.id).toUpperCase()] = true; });
 
   if (countEl) countEl.textContent = cards.length;
 
@@ -2649,17 +1614,38 @@ function renderCardsList() {
   listEl.innerHTML = cards.map(function(c) {
     const cid = c.id || '';
     const isWinner = winnersIds[String(cid).toUpperCase()];
-    const cls = isWinner ? 'winner' : (c.sold ? 'sold' : 'unsold');
-    const statusText = isWinner ? '🏆 Ganhador' : (c.sold ? '✓ Vendida' : '○ Não vendida');
-    const statusCls = isWinner ? 'win' : (c.sold ? 'sold' : 'unsold');
+    const isBinged = !!c.binged;
+    let cls, statusText, statusColor;
+    if (isBinged) { cls = 'winner'; statusText = '🏆 Bingada (fora do jogo)'; statusColor = '#a855f7'; }
+    else if (isWinner) { cls = 'winner'; statusText = '🏆 Ganhador'; statusColor = 'var(--gold)'; }
+    else if (c.sold) { cls = 'sold'; statusText = '✓ Vendida'; statusColor = 'var(--green)'; }
+    else { cls = 'unsold'; statusText = '○ Não vendida'; statusColor = 'var(--red)'; }
     const playerHtml = (c.player && c.player.name) ? '<div class="card-player">' + escapeHtml(c.player.name) + (c.player.city ? ' • ' + escapeHtml(c.player.city) : '') + '</div>' : '';
+    const toggleLabel = isBinged ? '🔄 Voltar ao jogo' : '🏆 Bingar';
+    const toggleColor = isBinged ? 'var(--accent)' : 'var(--purple)';
     return '<div class="card-row ' + cls + '" onclick="openCardModal(\'' + escapeHtml(cid) + '\')">' +
       '<div style="flex:1;min-width:0;">' +
-      '<div class="card-num">' + escapeHtml(cid) + '</div>' +
-      '<div class="card-status ' + statusCls + '">' + statusText + '</div>' +
+      '<div class="card-num" style="' + (isBinged ? 'color:#a855f7;' : '') + '">' + escapeHtml(cid) + '</div>' +
+      '<div class="card-status" style="color:' + statusColor + ';font-weight:700;">' + statusText + '</div>' +
       playerHtml +
-      '</div></div>';
+      '</div>' +
+      '<button onclick="event.stopPropagation(); toggleBinged(\'' + escapeHtml(cid) + '\')" style="background:transparent;border:1px solid ' + toggleColor + ';color:' + toggleColor + ';padding:5px 10px;border-radius:6px;cursor:pointer;font-size:0.72rem;font-weight:700;flex-shrink:0;margin-left:8px;white-space:nowrap;">' + toggleLabel + '</button>' +
+      '</div>';
   }).join('');
+}
+
+/* v1.2.0 — NOVA: marca/desmarca cartela como "bingada" (fora do jogo) */
+function toggleBinged(cardId) {
+  const card = (state.cards || []).find(function(c) { return String(c.id || '') === String(cardId); });
+  if (!card) return;
+  card.binged = !card.binged;
+  saveState();
+  renderAll();
+  if (card.binged) {
+    showToast('🏆 Cartela bingada', card.id + ' foi removida do jogo — não será sorteada novamente. Clique em "🔄 Voltar ao jogo" para reativar.');
+  } else {
+    showToast('🔄 Cartela reativada', card.id + ' voltou ao jogo — pode ganhar novamente.');
+  }
 }
 
 function renderPlayersTable() {
@@ -2694,9 +1680,12 @@ function renderPlayersTable() {
   players.sort(function(a, b) { return getCardNumber(a) - getCardNumber(b); });
 
   tbody.innerHTML = players.map(function(c) {
+    const isBinged = !!c.binged;
+    const stText = isBinged ? '🏆 Bingada' : 'Vendida';
+    const stColor = isBinged ? '#a855f7' : 'var(--green)';
     return '<tr>' +
       '<td><strong style="color:var(--accent);">' + escapeHtml(c.id) + '</strong></td>' +
-      '<td><span style="color:var(--green);font-weight:700;font-size:0.75rem;">Vendida</span></td>' +
+      '<td><span style="color:' + stColor + ';font-weight:700;font-size:0.75rem;">' + stText + '</span></td>' +
       '<td>' + escapeHtml(c.player.name || '') + '</td>' +
       '<td>' + escapeHtml(c.player.city || '') + '</td>' +
       '<td>' + escapeHtml(c.player.phone || '') + '</td>' +
@@ -2723,18 +1712,23 @@ function renderBalls() {
 function renderWinners() {
   const el = document.getElementById('op-winners');
   if (!el) return;
-  if (!state.winners || !state.winners.length) {
+  const valid = getValidWinners();
+  if (!valid.length) {
     el.innerHTML = '<p style="color:var(--text-dim);font-size:0.85rem;text-align:center;padding:20px 0;">Nenhum ganhador ainda.</p>';
     return;
   }
-  el.innerHTML = state.winners.map(function(w) {
-    return '<div class="winner-item"><div class="name">' + escapeHtml(w.name || 'Jogador') + (w.id ? ' (' + escapeHtml(w.id) + ')' : '') + '</div><div class="pattern">' + escapeHtml(w.pattern || '') + '</div><div class="ball-tag">' + escapeHtml(w.ball || '') + '</div></div>';
+  el.innerHTML = valid.map(function(w) {
+    const cid = w.id || w.cardId || '';
+    return '<div class="winner-item" onclick="mostrarTelaGanhador(state.winners.find(function(x){return String(x.id||x.cardId||\'\').toUpperCase()===String(\'' + escapeHtml(cid) + '\').toUpperCase();}))" style="cursor:pointer;"><div class="name">' + escapeHtml(w.name || 'Jogador') + (cid ? ' (' + escapeHtml(cid) + ')' : '') + '</div><div class="pattern">' + escapeHtml(w.pattern || '') + '</div><div class="ball-tag">' + escapeHtml(w.ball || '') + '</div></div>';
   }).join('');
 }
 
 /* ============ CÁLCULO DE PROGRESSO / PRÓXIMOS A GANHAR ============ */
 function calcularProgressoCartela(card) {
   garantirGradeCartela(card);
+  /* v1.2.0 — cartela bingada não conta progresso (não vai ganhar de novo) */
+  if (card.binged) return { missing: 999, patternKey: 'binged', patternLabel: 'Bingada', totalMarked: 0, marked: [] };
+
   const cols = ['B','I','N','G','O'];
   const keys = cols.map(function(col) { return card[col]; });
   let totalMarked = 0;
@@ -2797,11 +1791,12 @@ function calcularProgressoCartela(card) {
 }
 
 function calcularProximos(apenasNaoGanhadores) {
-  const winnersIds = new Set((state.winners || []).map(function(w) { return String(w.id || w.cardId || '').toUpperCase(); }));
+  const winnersIds = new Set(getValidWinners().map(function(w) { return String(w.id || w.cardId || '').toUpperCase(); }));
   const arr = [];
   (state.cards || []).forEach(function(card) {
     if (!card) return;
     if (!card.sold || !card.player || !card.player.name) return;
+    if (card.binged) return; /* v1.2.0 — pula cartelas bingadas */
     const cid = String(card.id || '').toUpperCase();
     if (apenasNaoGanhadores !== false && winnersIds.has(cid)) return;
     const prog = calcularProgressoCartela(card);
@@ -2861,7 +1856,9 @@ function renderPublic() {
 
   const wEl = document.getElementById('pub-winners-list');
   if (wEl) {
-    if (!state.winners || !state.winners.length) {
+    /* v1.2.0 — filtra winners inválidos (bug do celular mostrar cartela não vendida) */
+    const validWinners = getValidWinners();
+    if (!validWinners.length) {
       wEl.innerHTML = '<p style="color:var(--text-dim);text-align:center;padding:10px 0;font-size:0.85rem;">Nenhum ganhador ainda.</p>';
     } else {
       const jogMap = {};
@@ -2871,7 +1868,7 @@ function renderPublic() {
       (jogadoresPublico || []).forEach(function(j) {
         if (j && j.id) jogMap[String(j.id).toUpperCase()] = { name: j.name, city: j.city, phone: j.phone, vendedor: j.vendedor };
       });
-      wEl.innerHTML = state.winners.map(function(w, idx) {
+      wEl.innerHTML = validWinners.map(function(w, idx) {
         const cid = String(w.id || w.cardId || '').toUpperCase();
         const pl = (w.name ? w : (jogMap[cid] || w));
         const name = pl.name || w.name || 'Jogador';
@@ -2900,9 +1897,53 @@ function renderPublic() {
     badge.textContent = state.roundStatus === 'running' ? '🟢 Em andamento' : state.roundStatus === 'ended' ? '⚪ Encerrado' : '⚪ Não iniciado';
   }
 }
-/* ============ TELA DE GANHADOR ============ */
+
+/* ============ v1.2.0 — GRID DO GANHADOR (destaca o padrão vencedor) ============ */
+function computeWinningCells(marked, patternLabel) {
+  const cells = new Set();
+  if (!marked) return cells;
+  const p = String(patternLabel || '').toLowerCase();
+
+  if (p.indexOf('cheia') !== -1) {
+    for (let ci=0; ci<5; ci++) for (let r=0; r<5; r++) cells.add(ci+','+r);
+  } else if (p.indexOf('quina') !== -1) {
+    /* Quina = qualquer 5 marcados, então destaca todos os marcados */
+    for (let ci=0; ci<5; ci++) for (let r=0; r<5; r++) if (marked[ci] && marked[ci][r]) cells.add(ci+','+r);
+  } else if (p.indexOf('linha') !== -1) {
+    /* Encontra a linha completa */
+    for (let r=0; r<5; r++) {
+      let all = true;
+      for (let ci=0; ci<5; ci++) if (!marked[ci] || !marked[ci][r]) { all = false; break; }
+      if (all) { for (let ci=0; ci<5; ci++) cells.add(ci+','+r); break; }
+    }
+  } else if (p.indexOf('coluna') !== -1) {
+    for (let ci=0; ci<5; ci++) {
+      let all = true;
+      for (let r=0; r<5; r++) if (!marked[ci] || !marked[ci][r]) { all = false; break; }
+      if (all) { for (let r=0; r<5; r++) cells.add(ci+','+r); break; }
+    }
+  } else if (p.indexOf('cruz') !== -1) {
+    for (let ci=0; ci<5; ci++) cells.add(ci+',2');
+    for (let r=0; r<5; r++) cells.add('2,'+r);
+  } else if (p === 'x') {
+    for (let i=0; i<5; i++) { cells.add(i+','+i); cells.add(i+','+(4-i)); }
+  } else if (p.indexOf('canto') !== -1) {
+    cells.add('0,0'); cells.add('4,0'); cells.add('0,4'); cells.add('4,4');
+  } else {
+    /* Fallback: destaca todos os marcados */
+    for (let ci=0; ci<5; ci++) for (let r=0; r<5; r++) if (marked[ci] && marked[ci][r]) cells.add(ci+','+r);
+  }
+  return cells;
+}
+
 function mostrarTelaGanhador(w) {
   if (!w) return;
+  /* v1.2.0 — valida antes de exibir (bug: mostrava ganhador inválido) */
+  if (!isValidWinner(w)) {
+    console.warn('[BM] mostrarTelaGanhador: winner inválido ignorado:', w);
+    return;
+  }
+
   const scr = document.getElementById('winner-screen');
   if (!scr) return;
   document.getElementById('winner-pattern').textContent = (w.pattern || 'BINGO').toUpperCase();
@@ -2912,6 +1953,48 @@ function mostrarTelaGanhador(w) {
   document.getElementById('winner-phone').textContent = w.phone || '—';
   document.getElementById('winner-vendedor').textContent = w.vendedor || '—';
   document.getElementById('winner-ball').textContent = w.ball || '--';
+
+  /* v1.2.0 — grid com números marcados em verde e padrão vencedor em dourado */
+  const gridEl = document.getElementById('winner-card-grid');
+  if (gridEl) {
+    const card = (state.cards || []).find(function(c) { return String(c.id || '').toUpperCase() === String(w.id || '').toUpperCase(); });
+    if (card) {
+      garantirGradeCartela(card);
+      const prog = calcularProgressoCartela(card);
+      const marked = prog.marked || [];
+      const winningCells = computeWinningCells(marked, w.pattern || '');
+      let html = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#0a0e1a;padding:8px;border-radius:12px;border:2px solid #fbbf24;">';
+      ['B','I','N','G','O'].forEach(function(letter) {
+        html += '<div style="background:#fbbf24;color:#1a1a1a;font-weight:900;text-align:center;padding:6px;border-radius:6px;font-size:0.9rem;">' + letter + '</div>';
+      });
+      const cols = ['B','I','N','G','O'];
+      for (let r = 0; r < 5; r++) {
+        for (let ci = 0; ci < 5; ci++) {
+          const val = card[cols[ci]][r];
+          const key = ci + ',' + r;
+          const isWin = winningCells.has(key);
+          const isMarked = (marked[ci] && marked[ci][r]) || false;
+          let bg, color, border;
+          if (isWin) { bg = '#fbbf24'; color = '#1a1a1a'; border = '#f59e0b'; }
+          else if (isMarked) { bg = '#22c55e'; color = '#fff'; border = '#16a34a'; }
+          else { bg = '#1c2540'; color = '#8892b0'; border = '#2a3556'; }
+          const display = val === 'FREE' ? '★' : String(val).padStart(2,'0');
+          html += '<div style="background:' + bg + ';color:' + color + ';font-weight:900;text-align:center;padding:8px 4px;border-radius:6px;font-size:0.95rem;border:2px solid ' + border + ';">' + display + '</div>';
+        }
+      }
+      html += '</div>';
+      /* Legenda */
+      html += '<div style="margin-top:8px;font-size:0.72rem;color:#cbd5e1;text-align:center;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">' +
+        '<span><span style="display:inline-block;width:12px;height:12px;background:#fbbf24;border-radius:3px;vertical-align:middle;margin-right:4px;"></span>Padrão vencedor</span>' +
+        '<span><span style="display:inline-block;width:12px;height:12px;background:#22c55e;border-radius:3px;vertical-align:middle;margin-right:4px;"></span>Sorteados</span>' +
+        '<span><span style="display:inline-block;width:12px;height:12px;background:#1c2540;border:1px solid #2a3556;border-radius:3px;vertical-align:middle;margin-right:4px;"></span>Não sorteados</span>' +
+        '</div>';
+      gridEl.innerHTML = html;
+    } else {
+      gridEl.innerHTML = '';
+    }
+  }
+
   const conf = document.getElementById('winner-confetti');
   if (conf) {
     conf.innerHTML = '';
@@ -2929,6 +2012,22 @@ function mostrarTelaGanhador(w) {
   if (winnerScreenTimer) clearTimeout(winnerScreenTimer);
   winnerScreenTimer = setTimeout(function() { scr.classList.remove('show'); }, 12000);
 }
+/* ============ v1.2.0 — OVERRIDE: calcularProgressoCartela sem check de binged ============ */
+/* Necessário para mostrarTelaGanhador calcular as marcações corretamente
+   (cartelas bingadas por terem ganho precisam exibir o grid completo) */
+(function() {
+  const _orig = window.calcularProgressoCartela;
+  window.calcularProgressoCartela = function(card) {
+    if (!card) return _orig(card);
+    const wasBinged = card.binged;
+    card.binged = false;
+    try {
+      return _orig(card);
+    } finally {
+      card.binged = wasBinged;
+    }
+  };
+})();
 
 /* ============ SORTEIO / RODADA ============ */
 function openGenModal() { document.getElementById('gen-modal').classList.add('show'); updateGenSummary(); }
@@ -2936,7 +2035,6 @@ function closeGenModal() { document.getElementById('gen-modal').classList.remove
 function setPreset(q, btn) { document.getElementById('gen-qty').value = q; document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); updateGenSummary(); }
 function updateGenSummary() { const q = parseInt(document.getElementById('gen-qty').value || 0, 10); document.getElementById('gen-total').textContent = q + ' cartelas'; }
 
-/* v1.1.9 — doGenerateCards reforçada: sanitização + render explícito + log */
 function doGenerateCards() {
   try {
     if (!Array.isArray(state.cards)) {
@@ -2958,7 +2056,7 @@ function doGenerateCards() {
       const num = state.nextCardNumber++;
       const id = 'BM-' + String(num).padStart(4, '0');
       const g = gerarCartelaDeterministica(num);
-      novas.push({ id: id, number: num, B: g.B, I: g.I, N: g.N, G: g.G, O: g.O, sold: false, player: {} });
+      novas.push({ id: id, number: num, B: g.B, I: g.I, N: g.N, G: g.G, O: g.O, sold: false, binged: false, player: {} });
     }
     state.cards.push.apply(state.cards, novas);
 
@@ -2972,7 +2070,6 @@ function doGenerateCards() {
     if (searchEl) searchEl.value = '';
     if (filterEl) filterEl.value = 'all';
 
-    /* Renders explícitos antes do renderAll (defesa contra falhas no renderAll) */
     try { renderStats(); } catch (e) { console.error('[BM] renderStats:', e); }
     try { renderCardsList(); } catch (e) { console.error('[BM] renderCardsList:', e); }
     try { renderPlayersTable(); } catch (e) { console.error('[BM] renderPlayersTable:', e); }
@@ -2992,10 +2089,12 @@ async function startBingo() {
     return;
   }
   if (state.roundStatus === 'ended' || state.drawn.length > 0 || state.winners.length > 0) {
-    if (!confirm('Iniciar um novo bingo?\n\nAs bolas sorteadas e ganhadores da rodada anterior serão limpos.')) return;
+    if (!confirm('Iniciar um novo bingo?\n\nAs bolas sorteadas, ganhadores e cartelas bingadas da rodada anterior serão limpos.')) return;
     state.drawn = [];
     state.drawnSet.clear();
     state.winners = [];
+    /* v1.2.0 — limpa binged das cartelas para nova premiação */
+    (state.cards || []).forEach(function(c) { if (c) c.binged = false; });
   }
   state.roundStatus = 'running';
   saveState();
@@ -3012,13 +2111,13 @@ async function endBingo() {
     showToast('⚠️ Não está em andamento', 'Inicie o bingo primeiro.');
     return;
   }
-  if (!confirm('Encerrar esta rodada de bingo?')) return;
+  if (!confirm('Encerrar esta rodada de bingo?\n\nVocê poderá iniciar um novo bingo em seguida para a próxima premiação.')) return;
   state.roundStatus = 'ended';
   saveState();
   renderAll();
   await publicarEstadoNuvem(true);
   speakText('Bingo encerrado!');
-  showToast('⏹️ Bingo encerrado', 'Rodada finalizada.');
+  showToast('⏹️ Bingo encerrado', 'Rodada finalizada. Clique em ▶️ INICIAR BINGO para começar a próxima premiação.');
 }
 
 function toggleBall(col, num) {
@@ -3056,11 +2155,16 @@ function undoLastBall() {
   }
 }
 
+/* ============ v1.2.0 — ANNOUNCE WINNER CORRIGIDO ============ */
+/* - Pula cartelas bingadas (não vendidas NÃO podem ganhar — já garantido por sold+name)
+   - Auto-binge: cartela ganhadora é marcada como binged (não pode ganhar de novo na rodada)
+   - Filtra winners inválidos antes de publicar na nuvem */
 function announceWinner() {
   const winnersIds = new Set((state.winners || []).map(function(w) { return String(w.id || w.cardId || '').toUpperCase(); }));
   const novos = [];
   (state.cards || []).forEach(function(card) {
     if (!card || !card.sold || !card.player || !card.player.name) return;
+    if (card.binged) return; /* v1.2.0 — pula cartelas já bingadas */
     const cid = String(card.id || '').toUpperCase();
     if (winnersIds.has(cid)) return;
     const prog = calcularProgressoCartela(card);
@@ -3078,6 +2182,8 @@ function announceWinner() {
         quando: new Date().toISOString()
       };
       state.winners.push(w);
+      /* v1.2.0 — AUTO-BINGE: cartela ganhou, não pode ganhar de novo nesta rodada */
+      card.binged = true;
       novos.push(w);
     }
   });
@@ -3089,6 +2195,16 @@ function announceWinner() {
     return;
   }
 
+  /* v1.2.0 — limpa winners inválidos do state antes de publicar */
+  state.winners = (state.winners || []).filter(function(w) {
+    const cid = String(w.id || w.cardId || '').toUpperCase();
+    if (!cid) return false;
+    const card = (state.cards || []).find(function(c) { return String(c.id || '').toUpperCase() === cid; });
+    if (!card) return false;
+    if (!card.sold || !card.player || !card.player.name) return false;
+    return true;
+  });
+
   saveState();
   renderAll();
   publicarEstadoNuvem(true);
@@ -3098,23 +2214,28 @@ function announceWinner() {
   const w0 = novos[0];
   speakText('Bingo! Temos ganhador! Cartela ' + (w0.id || '') + ', ' + (w0.name || '') + ', padrão ' + (w0.pattern || '') + '.');
   mostrarTelaGanhador(w0);
-  showToast('🏆 BINGO!', novos.length + ' ganhador(es): ' + novos.map(function(w) { return w.id + ' - ' + w.name; }).join(', '));
+  showToast('🏆 BINGO!', novos.length + ' ganhador(es): ' + novos.map(function(w) { return w.id + ' - ' + w.name; }).join(', ') + '. Cartela marcada como bingada — clique em "🔄 Voltar ao jogo" na aba Cartelas para reativar.');
 }
 
 function togglePattern(p, v) { state.patterns[p] = v; saveState(); renderNext(); }
 
+/* ============ v1.2.0 — RESET ROUND (sem forçar re-login do celular) ============ */
 async function resetRound() {
-  if (!confirm('Reiniciar rodada do zero?\n\nO login no celular será solicitado novamente no próximo cadastro.')) return;
+  if (!confirm('Reiniciar rodada do zero?\n\nBolas sorteadas, ganhadores e cartelas bingadas serão limpos. O celular NÃO precisará fazer login novamente.')) return;
   state.drawn = []; state.drawnSet.clear(); state.winners = []; state.roundStatus = 'idle';
-  saveState(); renderAll(); await publicarEstadoNuvem(true); await invalidarSessaoCelular();
-  showToast('🔄 Rodada reiniciada', 'Clique em ▶️ INICIAR BINGO para começar. O celular pedirá login novamente.');
+  /* v1.2.0 — limpa binged também */
+  (state.cards || []).forEach(function(c) { if (c) c.binged = false; });
+  saveState();
+  renderAll();
+  await publicarEstadoNuvem(true);
+  showToast('🔄 Rodada reiniciada', 'Clique em ▶️ INICIAR BINGO para começar a próxima premiação.');
 }
 
 async function endRound() {
-  if (!confirm('Encerrar a rodada atual?')) return;
+  if (!confirm('Encerrar a rodada atual?\n\nVocê poderá iniciar um novo bingo em seguida.')) return;
   state.roundStatus = 'ended';
   saveState(); renderAll(); await publicarEstadoNuvem(true);
-  showToast('🏁 Rodada encerrada', '');
+  showToast('🏁 Rodada encerrada', 'Clique em ▶️ INICIAR BINGO para a próxima premiação.');
 }
 
 function verCadastrosNuvem() { sincronizarCadastros(false); }
@@ -3145,7 +2266,7 @@ function resetarIdsImportados() { showToast('🔧', 'IDs resetados.'); }
 async function clearSavedState() {
   if (!confirm('Apagar TODOS os dados locais (estado, login, design, modelos, áudio)?\nO celular também precisará de novo login.')) return;
   await invalidarSessaoCelular();
-  ['bm_state_v1','bm_credentials','bm_card_design','bm_card_modelos','bm_audio','bm_fila','bm_meus_cadastros'].forEach(function(k){ localStorage.removeItem(k); });
+  ['bm_state_v1','bm_credentials','bm_card_design','bm_card_modelos','bm_audio','bm_fila','bm_meus_cadastros','bm_logged_user'].forEach(function(k){ localStorage.removeItem(k); });
   sessionStorage.clear();
   location.reload();
 }
@@ -3154,7 +2275,7 @@ function ativarAudioPublico() { enableAudio(); showToast('🔊', 'Áudio ativado
 function closeModal() { document.getElementById('card-modal').classList.remove('show'); }
 function openCardModal(id) { const c = state.cards.find(x => x.id === id); if (!c) return; document.getElementById('modal-card-title').textContent = c.id; document.getElementById('card-modal').classList.add('show'); }
 
-/* ============ SYNC PÚBLICO ============ */
+/* ============ SYNC PÚBLICO (v1.2.0 — filtra winners inválidos) ============ */
 async function carregarDadosPublicos() {
   try {
     const rInfo = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento&select=valor', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
@@ -3173,9 +2294,9 @@ async function carregarDadosPublicos() {
         state.cards = cartelas.map(function(c) {
           const num = parseInt(c.number || (String(c.id||'').replace(/\D/g,'')), 10) || 1;
           const id = c.id || ('BM-' + String(num).padStart(4, '0'));
-          const base = { id: id, number: num, B: c.B, I: c.I, N: c.N, G: c.G, O: c.O, sold: false, player: {} };
+          const base = { id: id, number: num, B: c.B, I: c.I, N: c.N, G: c.G, O: c.O, sold: false, binged: false, player: {} };
           const old = atualMap[String(id).toUpperCase()];
-          if (old && old.player) { base.sold = !!old.sold; base.player = old.player; }
+          if (old && old.player) { base.sold = !!old.sold; base.player = old.player; if (old.binged) base.binged = true; }
           garantirGradeCartela(base);
           return base;
         });
@@ -3196,7 +2317,7 @@ async function carregarDadosPublicos() {
             card.player = { name: j.name || '', city: j.city || '', phone: j.phone || '', vendedor: j.vendedor || '' };
           } else {
             const num = parseInt(cid.replace(/^BM[-\s]?/i, ''), 10) || state.nextCardNumber;
-            card = { id: 'BM-' + String(num).padStart(4, '0'), number: num, sold: true, player: { name: j.name || '', city: j.city || '', phone: j.phone || '', vendedor: j.vendedor || '' } };
+            card = { id: 'BM-' + String(num).padStart(4, '0'), number: num, sold: true, binged: false, player: { name: j.name || '', city: j.city || '', phone: j.phone || '', vendedor: j.vendedor || '' } };
             garantirGradeCartela(card);
             state.cards.push(card);
           }
@@ -3217,6 +2338,23 @@ async function carregarDadosPublicos() {
       }
     }
 
+    /* v1.2.0 — FILTRA WINNERS INVÁLIDOS (bug: celular mostrava cartela não vendida como bingada) */
+    if (Array.isArray(state.winners)) {
+      const beforeCount = state.winners.length;
+      state.winners = state.winners.filter(function(w) {
+        if (!w) return false;
+        const cid = String(w.id || w.cardId || '').toUpperCase();
+        if (!cid) return false;
+        const card = (state.cards || []).find(function(c) { return String(c.id || '').toUpperCase() === cid; });
+        if (!card) return false;
+        if (!card.sold || !card.player || !card.player.name) return false;
+        return true;
+      });
+      if (state.winners.length !== beforeCount) {
+        console.warn('[BM] carregarDadosPublicos: ' + (beforeCount - state.winners.length) + ' winner(s) inválido(s) filtrado(s).');
+      }
+    }
+
     renderPublic();
 
     if (publicWinnersSeen === null) {
@@ -3224,8 +2362,10 @@ async function carregarDadosPublicos() {
     } else if ((state.winners || []).length > publicWinnersSeen) {
       const w = state.winners[state.winners.length - 1];
       publicWinnersSeen = state.winners.length;
-      mostrarTelaGanhador(w);
-      playWinnerSound();
+      if (isValidWinner(w)) {
+        mostrarTelaGanhador(w);
+        playWinnerSound();
+      }
     }
   } catch(e) { console.warn('Erro sync público:', e); }
 }
@@ -3250,6 +2390,25 @@ try {
   publicarCredenciaisNuvem(true, false);
   setInterval(function() { sincronizarCadastros(true); }, 15000);
 } catch(e) { console.warn('Init warn:', e); }
+
+/* ============ v1.2.0 — RESTAURAR LOGIN (não sai do login ao recarregar) ============ */
+(function() {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const modo = (p.get('modo') || '').toLowerCase();
+    const isPublicMode = modo === 'public' || modo === 'publico' || modo === 'painel';
+    if (isPublicMode) return;
+    const loggedUser = localStorage.getItem('bm_logged_user');
+    if (loggedUser) {
+      state.user = loggedUser;
+      const opUserEl = document.getElementById('op-user');
+      if (opUserEl) opUserEl.textContent = loggedUser;
+      showScreen('operator');
+      enableAudio();
+      console.log('[BM] v1.2.0: login restaurado para "' + loggedUser + '". Dados atualizados automaticamente.');
+    }
+  } catch(e) { console.warn('[BM] Restore login:', e); }
+})();
 
 (function() {
   const p = new URLSearchParams(window.location.search);
