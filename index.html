@@ -1509,7 +1509,6 @@ function renderAll() {
   safeCall(renderPublic);
 }
 
-/* ============ HELPERS DE GANHADOR VÁLIDO ============ */
 function isValidWinner(w) {
   if (!w) return false;
   const cid = String(w.id || w.cardId || '').toUpperCase();
@@ -1521,6 +1520,19 @@ function isValidWinner(w) {
 }
 function getValidWinners() {
   return (state.winners || []).filter(isValidWinner);
+}
+
+/* ============ v1.2.2 — Sincroniza checkboxes de padrão com state.patterns ============ */
+function syncPatternCheckboxes() {
+  try {
+    document.querySelectorAll('input[type="checkbox"][onchange*="togglePattern"]').forEach(function(cb) {
+      const attr = cb.getAttribute('onchange') || '';
+      const m = attr.match(/togglePattern\('([^']+)'/);
+      if (m && m[1] && state.patterns && Object.prototype.hasOwnProperty.call(state.patterns, m[1])) {
+        cb.checked = !!state.patterns[m[1]];
+      }
+    });
+  } catch(e) { console.warn('[BM] syncPatternCheckboxes:', e); }
 }
 
 function renderStats() {
@@ -1718,13 +1730,10 @@ function renderWinners() {
   }).join('');
 }
 
-/* ============ v1.2.1 — CALCULAR PROGRESSO COM PRIORIDADE CORRETA ============ */
-/* Ordem: cheia > linha > coluna > cruz > x > cantos > quina
-   Se todos completaram (missing 0), o de MAIOR prioridade vence.
-   Assim, cartela cheia não é mais reportada como quina. */
+/* ============ v1.2.2 — CALCULAR PROGRESSO (QUINA = LINHA COMPLETA) ============ */
 function calcularProgressoCartela(card) {
   garantirGradeCartela(card);
-  if (card.binged) return { missing: 999, patternKey: 'binged', patternLabel: 'Bingada', totalMarked: 0, marked: [], lineIndex: -1, colIndex: -1 };
+  if (card.binged) return { missing: 999, patternKey: 'binged', patternLabel: 'Bingada', totalMarked: 0, marked: [], lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 };
 
   const cols = ['B','I','N','G','O'];
   const keys = cols.map(function(col) { return card[col]; });
@@ -1745,7 +1754,7 @@ function calcularProgressoCartela(card) {
   const candidates = [];
 
   if (state.patterns.cheia) {
-    candidates.push({ key:'cheia', label:'Cartela Cheia', missing: Math.max(0, 25 - totalMarked), priority: 100, lineIndex: -1, colIndex: -1 });
+    candidates.push({ key:'cheia', label:'Cartela Cheia', missing: Math.max(0, 25 - totalMarked), priority: 100, lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
   if (state.patterns.linha) {
@@ -1755,7 +1764,7 @@ function calcularProgressoCartela(card) {
       for (let ci = 0; ci < 5; ci++) if (!marked[ci][r]) un++;
       if (un < bestLine.missing) bestLine = { missing: un, index: r };
     }
-    candidates.push({ key:'linha', label:'Linha Cheia', missing: bestLine.missing, priority: 90, lineIndex: bestLine.index, colIndex: -1 });
+    candidates.push({ key:'linha', label:'Linha Cheia', missing: bestLine.missing, priority: 90, lineIndex: bestLine.index, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
   if (state.patterns.coluna) {
@@ -1765,14 +1774,14 @@ function calcularProgressoCartela(card) {
       for (let r = 0; r < 5; r++) if (!marked[ci][r]) un++;
       if (un < bestCol.missing) bestCol = { missing: un, index: ci };
     }
-    candidates.push({ key:'coluna', label:'Coluna Cheia', missing: bestCol.missing, priority: 85, lineIndex: -1, colIndex: bestCol.index });
+    candidates.push({ key:'coluna', label:'Coluna Cheia', missing: bestCol.missing, priority: 85, lineIndex: -1, colIndex: bestCol.index, quinaLineType: null, quinaLineIndex: -1 });
   }
 
   if (state.patterns.cruz) {
     let un = 0; const seen = {};
     for (let ci = 0; ci < 5; ci++) { const k = ci + ',2'; if (!seen[k]) { seen[k] = 1; if (!marked[ci][2]) un++; } }
     for (let r = 0; r < 5; r++) { const k = '2,' + r; if (!seen[k]) { seen[k] = 1; if (!marked[2][r]) un++; } }
-    candidates.push({ key:'cruz', label:'Cruz', missing: un, priority: 80, lineIndex: -1, colIndex: -1 });
+    candidates.push({ key:'cruz', label:'Cruz', missing: un, priority: 80, lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
   if (state.patterns.x) {
@@ -1781,21 +1790,49 @@ function calcularProgressoCartela(card) {
       const k1 = i + ',' + i; if (!seen[k1]) { seen[k1] = 1; if (!marked[i][i]) un++; }
       const k2 = i + ',' + (4 - i); if (!seen[k2]) { seen[k2] = 1; if (!marked[i][4 - i]) un++; }
     }
-    candidates.push({ key:'x', label:'X', missing: un, priority: 75, lineIndex: -1, colIndex: -1 });
+    candidates.push({ key:'x', label:'X', missing: un, priority: 75, lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
   if (state.patterns.cantos) {
     let un = 0;
     [[0,0],[4,0],[0,4],[4,4]].forEach(function(p) { if (!marked[p[0]][p[1]]) un++; });
-    candidates.push({ key:'cantos', label:'Cantos', missing: un, priority: 70, lineIndex: -1, colIndex: -1 });
+    candidates.push({ key:'cantos', label:'Cantos', missing: un, priority: 70, lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
+  /* v1.2.2 — QUINA = qualquer LINHA COMPLETA (horizontal, vertical ou diagonal) */
   if (state.patterns.quina) {
-    candidates.push({ key:'quina', label:'Quina', missing: Math.max(0, 5 - totalMarked), priority: 10, lineIndex: -1, colIndex: -1 });
+    let bestQ = { missing: 99, type: null, index: -1 };
+    for (let r = 0; r < 5; r++) {
+      let un = 0;
+      for (let ci = 0; ci < 5; ci++) if (!marked[ci][r]) un++;
+      if (un < bestQ.missing) bestQ = { missing: un, type: 'linha', index: r };
+    }
+    for (let ci = 0; ci < 5; ci++) {
+      let un = 0;
+      for (let r = 0; r < 5; r++) if (!marked[ci][r]) un++;
+      if (un < bestQ.missing) bestQ = { missing: un, type: 'coluna', index: ci };
+    }
+    let unD1 = 0;
+    for (let i = 0; i < 5; i++) if (!marked[i][i]) unD1++;
+    if (unD1 < bestQ.missing) bestQ = { missing: unD1, type: 'diag1', index: 0 };
+    let unD2 = 0;
+    for (let i = 0; i < 5; i++) if (!marked[i][4-i]) unD2++;
+    if (unD2 < bestQ.missing) bestQ = { missing: unD2, type: 'diag2', index: 0 };
+
+    candidates.push({
+      key: 'quina',
+      label: 'Quina',
+      missing: bestQ.missing,
+      priority: 10,
+      lineIndex: bestQ.type === 'linha' ? bestQ.index : -1,
+      colIndex: bestQ.type === 'coluna' ? bestQ.index : -1,
+      quinaLineType: bestQ.type,
+      quinaLineIndex: bestQ.index
+    });
   }
 
   if (!candidates.length) {
-    candidates.push({ key:'cheia', label:'Cartela Cheia', missing: Math.max(0, 25 - totalMarked), priority: 100, lineIndex: -1, colIndex: -1 });
+    candidates.push({ key:'cheia', label:'Cartela Cheia', missing: Math.max(0, 25 - totalMarked), priority: 100, lineIndex: -1, colIndex: -1, quinaLineType: null, quinaLineIndex: -1 });
   }
 
   candidates.sort(function(a, b) {
@@ -1811,7 +1848,9 @@ function calcularProgressoCartela(card) {
     totalMarked: totalMarked,
     marked: marked,
     lineIndex: best.lineIndex,
-    colIndex: best.colIndex
+    colIndex: best.colIndex,
+    quinaLineType: best.quinaLineType,
+    quinaLineIndex: best.quinaLineIndex
   };
 }
 
@@ -1921,16 +1960,8 @@ function renderPublic() {
   }
 }
 
-/* ============ v1.2.1 — COMPUTE WINNING CELLS CORRIGIDO ============ */
-/* Recebe patternKey (não mais texto) e a cartela. Cada padrão tem sua lógica própria:
-   - Cheia: 25 células
-   - Linha: 5 da linha específica (lineIndex)
-   - Coluna: 5 da coluna específica (colIndex)
-   - Cruz: 9 células (linha 3 + coluna 3)
-   - X: 9 células (duas diagonais)
-   - Cantos: 4 células
-   - Quina: 5 primeiros marcados POR ORDEM DE SORTEIO (corrige bug de mostrar 8+) */
-function computeWinningCells(marked, patternKey, card, lineIndex, colIndex) {
+/* ============ v1.2.2 — COMPUTE WINNING CELLS (QUINA = LINHA COMPLETA) ============ */
+function computeWinningCells(marked, patternKey, card, lineIndex, colIndex, quinaLineType, quinaLineIndex) {
   const cells = new Set();
   if (!marked) return cells;
 
@@ -1952,28 +1983,35 @@ function computeWinningCells(marked, patternKey, card, lineIndex, colIndex) {
   } else if (patternKey === 'cantos') {
     cells.add('0,0'); cells.add('4,0'); cells.add('0,4'); cells.add('4,4');
   } else if (patternKey === 'quina') {
-    const cols = ['B','I','N','G','O'];
-    if (card && state.drawn && state.drawn.length) {
-      for (let i = 0; i < state.drawn.length && cells.size < 5; i++) {
-        const ball = state.drawn[i];
-        const colIdx = cols.indexOf(ball.letter);
-        if (colIdx === -1) continue;
-        const colArr = card[cols[colIdx]];
-        if (!colArr) continue;
-        for (let r = 0; r < 5; r++) {
-          if (colArr[r] === ball.number && marked[colIdx] && marked[colIdx][r]) {
-            cells.add(colIdx + ',' + r);
-            break;
-          }
-        }
+    if (quinaLineType === 'linha') {
+      for (let ci=0; ci<5; ci++) cells.add(ci+','+quinaLineIndex);
+    } else if (quinaLineType === 'coluna') {
+      for (let r=0; r<5; r++) cells.add(quinaLineIndex+','+r);
+    } else if (quinaLineType === 'diag1') {
+      for (let i=0; i<5; i++) cells.add(i+','+i);
+    } else if (quinaLineType === 'diag2') {
+      for (let i=0; i<5; i++) cells.add(i+','+(4-i));
+    } else {
+      let found = false;
+      for (let r=0; r<5 && !found; r++) {
+        let all = true;
+        for (let ci=0; ci<5; ci++) if (!marked[ci][r]) { all = false; break; }
+        if (all) { for (let ci=0; ci<5; ci++) cells.add(ci+','+r); found = true; }
       }
-    }
-    if (cells.size < 5) {
-      if (!cells.has('2,2')) cells.add('2,2');
-      for (let ci = 0; ci < 5 && cells.size < 5; ci++) {
-        for (let r = 0; r < 5 && cells.size < 5; r++) {
-          if (marked[ci][r] && !cells.has(ci+','+r)) cells.add(ci+','+r);
-        }
+      for (let ci=0; ci<5 && !found; ci++) {
+        let all = true;
+        for (let r=0; r<5; r++) if (!marked[ci][r]) { all = false; break; }
+        if (all) { for (let r=0; r<5; r++) cells.add(ci+','+r); found = true; }
+      }
+      if (!found) {
+        let allD1 = true;
+        for (let i=0; i<5; i++) if (!marked[i][i]) { allD1 = false; break; }
+        if (allD1) { for (let i=0; i<5; i++) cells.add(i+','+i); found = true; }
+      }
+      if (!found) {
+        let allD2 = true;
+        for (let i=0; i<5; i++) if (!marked[i][4-i]) { allD2 = false; break; }
+        if (allD2) { for (let i=0; i<5; i++) cells.add(i+','+(4-i)); found = true; }
       }
     }
   } else {
@@ -1983,7 +2021,6 @@ function computeWinningCells(marked, patternKey, card, lineIndex, colIndex) {
   return cells;
 }
 
-/* ============ v1.2.1 — MOSTRAR TELA GANHADOR COM PATTERNKEY CORRETO ============ */
 function mostrarTelaGanhador(w) {
   if (!w) return;
   if (!isValidWinner(w)) {
@@ -2020,8 +2057,10 @@ function mostrarTelaGanhador(w) {
       const patternKey = w.patternKey || prog.patternKey || 'quina';
       const lineIndex = (w.lineIndex !== undefined) ? w.lineIndex : prog.lineIndex;
       const colIndex = (w.colIndex !== undefined) ? w.colIndex : prog.colIndex;
+      const quinaLineType = (w.quinaLineType !== undefined) ? w.quinaLineType : prog.quinaLineType;
+      const quinaLineIndex = (w.quinaLineIndex !== undefined) ? w.quinaLineIndex : prog.quinaLineIndex;
 
-      const winningCells = computeWinningCells(marked, patternKey, card, lineIndex, colIndex);
+      const winningCells = computeWinningCells(marked, patternKey, card, lineIndex, colIndex, quinaLineType, quinaLineIndex);
 
       let html = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#0a0e1a;padding:8px;border-radius:12px;border:2px solid #fbbf24;">';
       ['B','I','N','G','O'].forEach(function(letter) {
@@ -2071,7 +2110,6 @@ function mostrarTelaGanhador(w) {
   if (winnerScreenTimer) clearTimeout(winnerScreenTimer);
   winnerScreenTimer = setTimeout(function() { scr.classList.remove('show'); }, 12000);
 }
-/* ============ SORTEIO / RODADA ============ */
 function openGenModal() { document.getElementById('gen-modal').classList.add('show'); updateGenSummary(); }
 function closeGenModal() { document.getElementById('gen-modal').classList.remove('show'); }
 function setPreset(q, btn) { document.getElementById('gen-qty').value = q; document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); updateGenSummary(); }
@@ -2128,6 +2166,11 @@ function doGenerateCards() {
 async function startBingo() {
   if (state.roundStatus === 'running') {
     showToast('⚠️ Já em andamento', 'O bingo já foi iniciado.');
+    return;
+  }
+  const anyPatternOn = state.patterns.quina || state.patterns.cheia || state.patterns.linha || state.patterns.coluna || state.patterns.cruz || state.patterns.x || state.patterns.cantos;
+  if (!anyPatternOn) {
+    showToast('⚠️ Nenhum padrão ativo', 'Ative pelo menos um padrão de vitória (Quina, Cartela Cheia, etc.) na aba Controles antes de iniciar.');
     return;
   }
   if (state.roundStatus === 'ended' || state.drawn.length > 0 || state.winners.length > 0) {
@@ -2196,7 +2239,7 @@ function undoLastBall() {
   }
 }
 
-/* ============ v1.2.1 — ANNOUNCE WINNER com patternKey + lineIndex/colIndex ============ */
+/* ============ v1.2.2 — ANNOUNCE WINNER (grava quinaLineType/quinaLineIndex) ============ */
 function announceWinner() {
   const winnersIds = new Set((state.winners || []).map(function(w) { return String(w.id || w.cardId || '').toUpperCase(); }));
   const novos = [];
@@ -2219,6 +2262,8 @@ function announceWinner() {
         patternKey: prog.patternKey || '',
         lineIndex: prog.lineIndex,
         colIndex: prog.colIndex,
+        quinaLineType: prog.quinaLineType,
+        quinaLineIndex: prog.quinaLineIndex,
         ball: ball,
         quando: new Date().toISOString()
       };
@@ -2263,7 +2308,11 @@ function announceWinner() {
   }
 }
 
-function togglePattern(p, v) { state.patterns[p] = v; saveState(); renderNext(); }
+function togglePattern(p, v) {
+  state.patterns[p] = v;
+  saveState();
+  renderAll();
+}
 
 async function resetRound() {
   if (!confirm('Reiniciar rodada do zero?\n\nBolas sorteadas, ganhadores e cartelas bingadas serão limpos. O celular NÃO precisará fazer login novamente.')) return;
@@ -2318,8 +2367,7 @@ async function clearSavedState() {
 function ativarAudioPublico() { enableAudio(); showToast('🔊', 'Áudio ativado.'); }
 function closeModal() { document.getElementById('card-modal').classList.remove('show'); }
 
-/* ============ v1.2.1 — OPEN CARD MODAL: preenche grid + jogador + status ============ */
-/* Antes: só abria o modal vazio. Agora: consulta estática completa da cartela. */
+/* ============ v1.2.2 — openCardModal (consulta estática completa) ============ */
 function openCardModal(id) {
   const card = (state.cards || []).find(x => x.id === id);
   if (!card) return;
@@ -2364,7 +2412,9 @@ function openCardModal(id) {
         winner.patternKey || prog.patternKey,
         card,
         winner.lineIndex !== undefined ? winner.lineIndex : prog.lineIndex,
-        winner.colIndex !== undefined ? winner.colIndex : prog.colIndex
+        winner.colIndex !== undefined ? winner.colIndex : prog.colIndex,
+        winner.quinaLineType !== undefined ? winner.quinaLineType : prog.quinaLineType,
+        winner.quinaLineIndex !== undefined ? winner.quinaLineIndex : prog.quinaLineIndex
       );
     }
 
@@ -2525,6 +2575,7 @@ try {
   loadAudioSettings();
   loadState();
   aplicarDesignNaUI();
+  syncPatternCheckboxes();
   renderAll();
   const secUserEl = document.getElementById('sec-current-user');
   if (secUserEl) secUserEl.value = CREDENTIALS.user;
@@ -2545,7 +2596,8 @@ try {
       if (opUserEl) opUserEl.textContent = loggedUser;
       showScreen('operator');
       enableAudio();
-      console.log('[BM] v1.2.1: login restaurado para "' + loggedUser + '".');
+      syncPatternCheckboxes();
+      console.log('[BM] v1.2.2: login restaurado para "' + loggedUser + '".');
     }
   } catch(e) { console.warn('[BM] Restore login:', e); }
 })();
