@@ -4,8 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0e1a">
-<title>BingoMaster — Operador v1.1.7</title>
+<title>BingoMaster — Operador v1.1.8</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='.9em' font-size='80' x='10'>🎱</text></svg>">
+<script>
+/* ============ MODO PÚBLICO ANTECIPADO (QR CODE) ============ */
+(function() {
+  try {
+    var p = new URLSearchParams(window.location.search);
+    var modo = (p.get('modo') || '').toLowerCase();
+    if (modo === 'public' || modo === 'publico' || modo === 'painel') {
+      document.documentElement.classList.add('modo-publico');
+    }
+  } catch(e) {}
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
   window._libsReady = new Promise(function(resolve) {
@@ -33,6 +45,14 @@
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: radial-gradient(ellipse at top, #1a2340 0%, #0a0e1a 70%); color: var(--text); min-height: 100vh; }
 button { font-family: inherit; }
 input, select, textarea { font-family: inherit; }
+
+/* ============ MODO PÚBLICO (QR) — SEM LOGIN ============ */
+html.modo-publico #screen-login,
+html.modo-publico #screen-entry,
+html.modo-publico #screen-operator { display: none !important; }
+html.modo-publico #screen-public { display: flex !important; }
+html.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !important; }
+
 #screen-login { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; }
 .login-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 20px; padding: 45px 40px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
 .login-logo { text-align: center; font-size: 2.2rem; font-weight: 900; letter-spacing: 3px; margin-bottom: 6px; background: linear-gradient(135deg, var(--gold), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
@@ -67,7 +87,6 @@ input, select, textarea { font-family: inherit; }
 .status-badge.ended { background: rgba(136,146,176,0.2); color: var(--text-dim); border: 1px solid var(--text-dim); }
 .btn-back { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
 .btn-back:hover { border-color: var(--accent); color: var(--accent); }
-.modo-publico #screen-public .btn-back[onclick*="entry"] { display: none !important; }
 #screen-operator { display: none; min-height: 100vh; flex-direction: column; }
 .tabs-bar { display: flex; gap: 4px; padding: 8px 16px 0; background: var(--bg-panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
 .tab-btn { padding: 11px 22px; background: transparent; border: none; border-bottom: 3px solid transparent; color: var(--text-dim); font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; text-transform: uppercase; position: relative; }
@@ -122,7 +141,7 @@ input, select, textarea { font-family: inherit; }
 .op-footer .last-ball-badge .circle { width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #1a1a1a; display: flex; align-items: center; justify-content: center; font-weight: 900; }
 .footer-version { color: var(--text-dim); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; }
 
-/* ===== PAINEL PÚBLICO (TELESPECTADOR) ===== */
+/* ===== PAINEL PÚBLICO ===== */
 #screen-public { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
 .pub-body { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto auto 1fr 1fr auto; gap: 8px; padding: 8px 12px; flex: 1; min-height: 0; overflow: hidden; }
 .pub-block { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; min-height: 0; }
@@ -253,7 +272,6 @@ input, select, textarea { font-family: inherit; }
 .modelo-item .actions button:hover { border-color: var(--accent); color: var(--accent); }
 .modelo-item .actions button.del:hover { border-color: var(--red); color: var(--red); }
 
-/* ===== IMPRESSÃO / PDF ===== */
 @media print {
   body { background: white !important; color: black !important; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body > *:not(#print-area) { display: none !important; }
@@ -307,7 +325,7 @@ input, select, textarea { font-family: inherit; }
 <div id="screen-login">
   <div class="login-box">
     <div class="login-logo">🎱 BINGOMASTER</div>
-    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.7</span></div>
+    <div class="login-sub">Acesso Restrito — Operador <span style="color:var(--gold);">v1.1.8</span></div>
     <div class="form-group"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário"></div>
     <div class="form-group"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha"></div>
     <button class="login-btn" onclick="doLogin()">🔓 ENTRAR</button>
@@ -332,7 +350,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — OPERADOR</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.7</span>
+      <span class="version-badge">v1.1.8</span>
       <span class="header-clock" id="op-header-clock">--:--:--</span>
       <span class="status-badge idle" id="op-status-badge">⚪ Não iniciado</span>
       <span>👤 <strong id="op-user">admin</strong></span>
@@ -564,7 +582,7 @@ input, select, textarea { font-family: inherit; }
     <span>Sorteadas: <strong id="op-drawn-footer">0</strong>/75</span>
     <span>Ganhadores: <strong id="op-winners-footer">0</strong></span>
     <span>🕒 <strong id="op-footer-clock">--:--:--</strong></span>
-    <span class="footer-version">v1.1.7</span>
+    <span class="footer-version">v1.1.8</span>
   </div>
 </div>
 
@@ -575,7 +593,7 @@ input, select, textarea { font-family: inherit; }
       <div class="brand">🎱 BINGOMASTER — PAINEL PÚBLICO</div>
     </div>
     <div class="meta">
-      <span class="version-badge">v1.1.7</span>
+      <span class="version-badge">v1.1.8</span>
       <span class="header-clock" id="pub-header-clock">--:--:--</span>
       <span class="status-badge idle" id="pub-status-badge">⚪ Não iniciado</span>
       <button class="btn-back" onclick="ativarAudioPublico()" id="btn-audio-public" style="font-size:0.75rem;">🔇 Som</button>
@@ -685,7 +703,7 @@ input, select, textarea { font-family: inherit; }
 <div class="print-area" id="print-area"></div>
 
 <script>
-const APP_VERSION = '1.1.7';
+const APP_VERSION = '1.1.8';
 
 (function() {
   const params = new URLSearchParams(window.location.search);
@@ -750,7 +768,7 @@ syncNetworkTime(false); setInterval(function() { syncNetworkTime(false); }, 15 *
 const COLUNAS = { B: { min: 1, max: 15 }, I: { min: 16, max: 30 }, N: { min: 31, max: 45 }, G: { min: 46, max: 60 }, O: { min: 61, max: 75 } };
 const state = { user: null, drawn: [], drawnSet: new Set(), patterns: { quina: true, cheia: true, linha: false, coluna: false, cruz: false, x: false, cantos: false }, winners: [], cards: [], nextCardNumber: 1, roundStatus: 'idle' };
 
-/* ============ GERADOR DETERMINÍSTICO E CORREÇÃO DE CARTELAS SEM GRADE ============ */
+/* ============ GERADOR DETERMINÍSTICO E CORREÇÃO DE CARTELAS ============ */
 function gerarCartelaDeterministica(seed) {
   let s = (Math.abs(parseInt(seed, 10) || 1) * 9301 + 49297) % 233280;
   function rand(min, max) {
@@ -759,8 +777,14 @@ function gerarCartelaDeterministica(seed) {
   }
   function gerarColuna(min, max) {
     const arr = [];
-    while (arr.length < 5) {
+    let tentativas = 0;
+    while (arr.length < 5 && tentativas < 500) {
+      tentativas++;
       const n = rand(min, max);
+      if (!arr.includes(n)) arr.push(n);
+    }
+    while (arr.length < 5) {
+      const n = min + Math.floor(Math.random() * (max - min + 1));
       if (!arr.includes(n)) arr.push(n);
     }
     return arr;
@@ -802,9 +826,9 @@ function loadState() {
     state.drawn = s.drawn || [];
     state.drawnSet = new Set(s.drawnSet || []);
     state.winners = s.winners || [];
-    state.cards = s.cards || [];
+    state.cards = Array.isArray(s.cards) ? s.cards : [];
     state.cards.forEach(garantirGradeCartela);
-    state.nextCardNumber = s.nextCardNumber || (state.cards.length ? Math.max.apply(null, state.cards.map(getCardNumber)) + 1 : 1);
+    state.nextCardNumber = (s.nextCardNumber && !isNaN(parseInt(s.nextCardNumber,10))) ? parseInt(s.nextCardNumber,10) : (state.cards.length ? Math.max.apply(null, state.cards.map(getCardNumber)) + 1 : 1);
     state.roundStatus = s.roundStatus || 'idle';
     if (s.patterns) state.patterns = Object.assign({}, state.patterns, s.patterns);
     if (state.roundStatus === 'running' && state.drawn.length === 0 && state.winners.length === 0) {
@@ -991,6 +1015,7 @@ async function sincronizarCadastros(silencioso) {
     }
 
     let atualizados = 0;
+    let criadas = 0;
     chaves.forEach(cid => {
       const dados = mapa[cid];
       let card = state.cards.find(c => (c.id || '').toUpperCase() === cid);
@@ -1001,6 +1026,7 @@ async function sincronizarCadastros(silencioso) {
         state.cards.push(card);
         if (num >= state.nextCardNumber) state.nextCardNumber = num + 1;
         atualizados++;
+        criadas++;
         return;
       }
       garantirGradeCartela(card);
@@ -1013,7 +1039,7 @@ async function sincronizarCadastros(silencioso) {
 
     saveState();
     renderAll();
-    if (atualizados > 0) publicarCartelasNuvem(true);
+    if (criadas > 0) publicarCartelasNuvem(true);
     if (!silencioso) showToast('☁️ Nuvem atualizada', chaves.length + ' cartela(s) na nuvem — ' + atualizados + ' atualizada(s) agora.');
     return atualizados;
   } catch (err) {
@@ -1078,10 +1104,8 @@ async function limparSupabase() {
   }
 }
 
-/* ============ PREVIEW ============ */
 function renderPreview() {
   const p = document.getElementById('card-preview'); if (!p) return;
-
   if (cardDesign.layout === 'profissional_acessivel') {
     let html = '<div style="position: relative; width: 100%; aspect-ratio: 210 / 297; background: #fff; border: 2px solid #ccc; border-radius: 4px; overflow: hidden; padding: 3mm; display: flex; flex-direction: column; gap: 2.5mm;">';
     const miniBloco = (num) => '<div style="border: 1px solid #000; flex: 1; display: flex; flex-direction: column; padding: 1.5mm; overflow: hidden;">' +
@@ -1440,7 +1464,7 @@ function aplicarModelo(i) { const m = carregarModelos(); if (!m[i]) return; card
 function deletarModelo(i) { const m = carregarModelos(); if (!m[i]) return; if (!confirm('Apagar?')) return; m.splice(i, 1); salvarModelos(m); renderModelos(); showToast('🗑️ Removido', ''); }
 
 function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function showToast(title, msg) { const t = document.getElementById('toast'); document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4000); }
+function showToast(title, msg) { const t = document.getElementById('toast'); if (!t) return; document.getElementById('toast-title').textContent = title; document.getElementById('toast-msg').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 4000); }
 function doLogin() { const u = document.getElementById('login-user').value.trim(), p = document.getElementById('login-pass').value; const err = document.getElementById('login-error'); if (u === CREDENTIALS.user && p === CREDENTIALS.pass) { state.user = u; document.getElementById('op-user').textContent = u; enableAudio(); showScreen('entry'); err.textContent = ''; } else { err.textContent = '❌ Usuário ou senha inválidos.'; } }
 function logout() { state.user = null; document.getElementById('login-user').value = ''; document.getElementById('login-pass').value = ''; showScreen('login'); }
 function showScreen(s) {
@@ -1458,7 +1482,17 @@ function switchTab(t, btn) {
   if (t === 'jogadores') { renderPlayersTable(); sincronizarCadastros(true); }
   if (t === 'design') updateDesignPreview();
 }
-function renderAll() { renderBalls(); renderWinners(); renderStats(); renderCardsList(); renderPlayersTable(); renderNext(); renderPublic(); }
+
+function safeCall(fn) { try { fn(); } catch(e) { console.warn('Render warn:', e); } }
+function renderAll() {
+  safeCall(renderBalls);
+  safeCall(renderWinners);
+  safeCall(renderStats);
+  safeCall(renderCardsList);
+  safeCall(renderPlayersTable);
+  safeCall(renderNext);
+  safeCall(renderPublic);
+}
 
 function renderBalls() {
   const g = document.getElementById('op-balls-grid'); if (!g) return;
@@ -1593,7 +1627,7 @@ function renderNext() {
   }
 }
 
-/* ============ RENDER PUBLIC COMPLETO ============ */
+/* ============ RENDER PUBLIC ============ */
 function renderPublic() {
   atualizarInfoEventoPublico();
 
@@ -1695,13 +1729,27 @@ function updateGenSummary() { const q = parseInt(document.getElementById('gen-qt
 function doGenerateCards() {
   const q = parseInt(document.getElementById('gen-qty').value || 0, 10);
   if (q < 1) return showToast('⚠️', 'Quantidade inválida.');
+
+  if (!state.nextCardNumber || isNaN(parseInt(state.nextCardNumber, 10))) {
+    state.nextCardNumber = state.cards.length ? Math.max.apply(null, state.cards.map(getCardNumber)) + 1 : 1;
+  }
+  state.nextCardNumber = parseInt(state.nextCardNumber, 10);
+
   for (let i = 0; i < q; i++) {
     const num = state.nextCardNumber++;
     const id = 'BM-' + String(num).padStart(4, '0');
     const g = gerarCartelaDeterministica(num);
     state.cards.push({ id: id, number: num, B: g.B, I: g.I, N: g.N, G: g.G, O: g.O, sold: false, player: {} });
   }
-  saveState(); closeGenModal(); renderAll();
+  saveState();
+  closeGenModal();
+
+  const searchEl = document.getElementById('card-search');
+  const filterEl = document.getElementById('card-filter');
+  if (searchEl) searchEl.value = '';
+  if (filterEl) filterEl.value = 'all';
+
+  renderAll();
   publicarCartelasNuvem(true);
   showToast('✅ Cartelas geradas', q + ' cartela(s) criada(s) e publicada(s) para cadastro.');
 }
@@ -1871,7 +1919,7 @@ function ativarAudioPublico() { enableAudio(); showToast('🔊', 'Áudio ativado
 function closeModal() { document.getElementById('card-modal').classList.remove('show'); }
 function openCardModal(id) { const c = state.cards.find(x => x.id === id); if (!c) return; document.getElementById('modal-card-title').textContent = c.id; document.getElementById('card-modal').classList.add('show'); }
 
-/* ============ SYNC PÚBLICO (celular/QR) ============ */
+/* ============ SYNC PÚBLICO ============ */
 async function carregarDadosPublicos() {
   try {
     const rInfo = await fetch(SUPABASE_URL + '/rest/v1/estado_bingo?chave=eq.info_evento&select=valor', { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY } });
@@ -1956,18 +2004,26 @@ function iniciarSyncPublico() {
 }
 
 /* ============ INICIALIZAÇÃO ============ */
-loadDesign(); loadAudioSettings(); loadState(); aplicarDesignNaUI(); renderAll();
-document.getElementById('sec-current-user').value = CREDENTIALS.user;
-publicarCredenciaisNuvem(true, false);
-setInterval(function() { sincronizarCadastros(true); }, 15000);
+try {
+  loadDesign();
+  loadAudioSettings();
+  loadState();
+  aplicarDesignNaUI();
+  renderAll();
+  const secUserEl = document.getElementById('sec-current-user');
+  if (secUserEl) secUserEl.value = CREDENTIALS.user;
+  publicarCredenciaisNuvem(true, false);
+  setInterval(function() { sincronizarCadastros(true); }, 15000);
+} catch(e) { console.warn('Init warn:', e); }
 
 (function() {
   const p = new URLSearchParams(window.location.search);
   const modo = (p.get('modo') || '').toLowerCase();
   if (modo === 'public' || modo === 'publico' || modo === 'painel') {
+    document.documentElement.classList.add('modo-publico');
     document.body.classList.add('modo-publico');
-    showScreen('public');
-    iniciarSyncPublico();
+    try { showScreen('public'); } catch(e) {}
+    try { iniciarSyncPublico(); } catch(e) {}
   }
 })();
 </script>
